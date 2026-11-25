@@ -25,8 +25,8 @@ domain from it.
    following the conventions in this repo's `CLAUDE.md` and the `auth/auth.yaml`
    template exactly:
    - `openapi: 3.1.0`; `info` with title/description and a unique `x-api-id`.
-   - `servers`: prod `https://api.mogumogu.dev/<service>` + local port (auth 8001,
-     rust 8002, go 8003, haskell 8004). Paths written WITHOUT the service prefix.
+   - `servers`: prod `https://api.mogumogu.dev/<service>` + local port (auth 3001,
+     rust 3002, go 3003, haskell 3004). Paths written WITHOUT the service prefix.
    - one `tags` entry for the domain.
    - `security: []` on public operations; a security scheme on authenticated ones
      (`bearerAuth` JWT, `apiSecret`, `hackernewsSecret`, …) matching the handler.
