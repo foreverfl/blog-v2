@@ -148,9 +148,10 @@ services:
     container_name: ${STACK_PREFIX:-blog}-web
     working_dir: /app
     ports:
-      - "3000:3000"
+      - "${WEB_PORT:-3000}:3000"
     environment:
-      API_RUST_INTERNAL_URL: http://rust-api:8002
+      # Container name, not service name: instance stacks share blog-local, where "rust-api" matches both
+      API_RUST_INTERNAL_URL: http://${STACK_PREFIX:-blog}-rust-api:8002
     volumes:
       - ../../web:/app
       - web_node_modules:/app/node_modules

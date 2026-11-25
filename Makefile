@@ -23,14 +23,14 @@ local-up: docker-ready
 	done; \
 	echo "web did not answer in 5 minutes — see: docker logs blog-web"; exit 1
 
-## local-up-N: Start instance N — APIs only, ports (N+3)001–004, CORS for :300N
+## local-up-N: Start instance N — APIs on ports (N+3)001–004 and web on :300N, sharing the main stack's DB
 local-up-%: docker-ready
 	@test -f $(COMPOSE_DIR)/.env.local || { echo "$(COMPOSE_DIR)/.env.local not found — copy it from the main checkout"; exit 1; }
 	set -a && . $(COMPOSE_DIR)/.env.local && set +a && \
 		N=$$(($* + 3)) && \
-		AUTH_PORT=$${N}001 RUST_PORT=$${N}002 GO_PORT=$${N}003 HASKELL_PORT=$${N}004 \
+		AUTH_PORT=$${N}001 RUST_PORT=$${N}002 GO_PORT=$${N}003 HASKELL_PORT=$${N}004 WEB_PORT=300$* \
 		STACK_PREFIX=blog-i$* FRONTEND_URL=http://localhost:300$* \
-		docker-compose -p blog-i$* -f $(COMPOSE_DIR)/compose.local.yml up -d --no-deps auth-api rust-api go-api haskell-api
+		docker-compose -p blog-i$* -f $(COMPOSE_DIR)/compose.local.yml up -d --no-deps auth-api rust-api go-api haskell-api web
 
 ## local-down-N: Stop instance N
 local-down-%:
