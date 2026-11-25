@@ -156,7 +156,7 @@ services:
       API_RUST_INTERNAL_URL: http://${STACK_PREFIX:-blog}-rust-api:8002
       # The browser calls the host port; set here so it beats web/.env.local
       PUBLIC_API_RUST_URL: http://localhost:${RUST_PORT:-3002}
-      PUBLIC_API_AUTH_URL: http://localhost:${AUTH_PORT:-3001}/auth
+      PUBLIC_API_AUTH_URL: http://localhost:${AUTH_PORT:-3001}
     volumes:
       - ../../web:/app
       - web_node_modules:/app/node_modules
