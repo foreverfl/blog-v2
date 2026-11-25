@@ -22,8 +22,8 @@ blog-v2 OpenAPI 도메인 스펙을 실제 라우트와 동기 상태로 유지�
 2. **스펙을 작성한다** — `doc-source/openapi/specs/<service>/<domain>.yaml`에, 이 레포의
    `CLAUDE.md`와 `auth/auth.yaml` 템플릿 컨벤션을 정확히 따른다:
    - `openapi: 3.1.0`; `info`에 title/description과 고유한 `x-api-id`.
-   - `servers`: prod `https://api.mogumogu.dev/<service>` + 로컬 포트(auth 8001,
-     rust 8002, go 8003, haskell 8004). 경로는 서비스 prefix 없이.
+   - `servers`: prod `https://api.mogumogu.dev/<service>` + 로컬 포트(auth 3001,
+     rust 3002, go 3003, haskell 3004). 경로는 서비스 prefix 없이.
    - 도메인용 `tags` 1개.
    - 공개 오퍼레이션엔 `security: []`; 인증 오퍼레이션엔 핸들러에 맞는 보안 스킴
      (`bearerAuth` JWT, `apiSecret`, `hackernewsSecret` 등).

@@ -18,7 +18,7 @@ upkeep rule).
 - Follow the existing `auth/auth.yaml` conventions:
   - `openapi: 3.1.0`; `info` with a unique `x-api-id`.
   - `servers`: the service base — prod `https://api.mogumogu.dev/<service>` plus
-    the local port (auth 8001, rust 8002, go 8003, haskell 8004). Write paths
+    the local port (auth 3001, rust 3002, go 3003, haskell 3004). Write paths
     WITHOUT the service prefix; the server URL carries it.
   - `security: []` on public operations; a security scheme (`bearerAuth` JWT,
     `apiSecret`, `hackernewsSecret`, …) on authenticated ones.

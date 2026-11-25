@@ -17,7 +17,7 @@
 - 기존 `auth/auth.yaml` 컨벤션을 따른다:
   - `openapi: 3.1.0`; `info`에 고유한 `x-api-id`.
   - `servers`: 서비스 베이스 — prod `https://api.mogumogu.dev/<service>` + 로컬 포트
-    (auth 8001, rust 8002, go 8003, haskell 8004). 경로는 서비스 prefix 없이 적는다 —
+    (auth 3001, rust 3002, go 3003, haskell 3004). 경로는 서비스 prefix 없이 적는다 —
     prefix는 서버 URL이 담는다.
   - 공개 오퍼레이션엔 `security: []`; 인증 오퍼레이션엔 보안 스킴(`bearerAuth` JWT,
     `apiSecret`, `hackernewsSecret` 등).
