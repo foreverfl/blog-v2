@@ -10,7 +10,7 @@ info:
 servers:
   - url: https://api.mogumogu.dev/rust
     description: Production
-  - url: http://localhost:8002
+  - url: http://localhost:3002
     description: Local development (direct to the Rust service)
 
 tags:

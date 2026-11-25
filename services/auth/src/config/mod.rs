@@ -54,7 +54,7 @@ impl AppConfig {
             frontend_url: env::var("FRONTEND_URL")
                 .unwrap_or_else(|_| "http://localhost:3000".into()),
             backend_auth_url: env::var("BACKEND_AUTH_URL")
-                .unwrap_or_else(|_| "http://localhost:8001".into()),
+                .unwrap_or_else(|_| "http://localhost:3001".into()),
             providers: ProviderConfigs {
                 google: Self::load_provider("GOOGLE"),
                 github: Self::load_provider("GITHUB"),

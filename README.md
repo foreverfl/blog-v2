@@ -62,7 +62,7 @@ bundling toolchain.
 
 ```bash
 # Contract tests against a running service
-schemathesis run doc-source/openapi/specs/auth/auth.yaml --base-url http://localhost:8001
+schemathesis run doc-source/openapi/specs/auth/auth.yaml --base-url http://localhost:3001
 ```
 
 ### gRPC (Protocol Buffers)
@@ -123,7 +123,7 @@ Most tables sit in `public`; the recipe domain has its own `recipe` schema.
 | `ACCESS_TOKEN_TTL` | No | Access token lifetime in seconds (default: `900`) |
 | `REFRESH_TOKEN_TTL` | No | Refresh token lifetime in seconds (default: `604800`) |
 | `FRONTEND_URL` | No | Frontend origin URL (default: `http://localhost:3000`) |
-| `BACKEND_AUTH_URL` | No | Auth server URL (default: `http://localhost:8001`) |
+| `BACKEND_AUTH_URL` | No | Auth server URL (default: `http://localhost:3001`) |
 | `{PROVIDER}_CLIENT_ID` | No | OAuth client ID (`GOOGLE`, `GITHUB`, `APPLE`, `LINE`, `KAKAO`) |
 | `{PROVIDER}_CLIENT_SECRET` | No | OAuth client secret |
 

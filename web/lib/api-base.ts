@@ -6,7 +6,7 @@ export const isLoginSkipped =
  * Point a localhost api base at the host the page was opened on, so a phone
  * on the LAN reaches the Mac's apis. A production url has no localhost in it.
  *
- * @param url - e.g. "http://localhost:8002"
+ * @param url - e.g. "http://localhost:3002"
  * @returns the same url, or with localhost swapped for the page host
  */
 function withPageHost(url: string): string {
@@ -16,9 +16,9 @@ function withPageHost(url: string): string {
 
 // The one place the backend addresses come from; every fetch builds on these.
 export const RUST_API = withPageHost(
-  import.meta.env.PUBLIC_API_RUST_URL || "http://localhost:8002",
+  import.meta.env.PUBLIC_API_RUST_URL || "http://localhost:3002",
 );
 
 export const API_AUTH_URL = withPageHost(
-  import.meta.env.PUBLIC_API_AUTH_URL || "http://localhost:8001/auth",
+  import.meta.env.PUBLIC_API_AUTH_URL || "http://localhost:3001/auth",
 );
