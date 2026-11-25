@@ -14,7 +14,9 @@
     "global.d.ts",
     "src/**/*",
     "components/**/*",
-    "lib/**/*"
+    "lib/**/*",
+    "e2e/**/*",
+    "playwright.config.ts"
   ],
   "exclude": [
     "node_modules",
