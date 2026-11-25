@@ -11,7 +11,7 @@ info:
 servers:
   - url: https://api.mogumogu.dev/auth
     description: Production
-  - url: http://localhost:8001
+  - url: http://localhost:3001
     description: Local development (direct to the auth service)
 
 tags:

@@ -12,7 +12,7 @@ info:
 servers:
   - url: https://api.mogumogu.dev/go
     description: Production
-  - url: http://localhost:8003
+  - url: http://localhost:3003
     description: Local development (direct to the Go service)
 
 tags:

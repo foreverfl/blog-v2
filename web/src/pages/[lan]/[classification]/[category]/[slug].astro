@@ -14,7 +14,7 @@ export async function getStaticPaths() {
   const RUST_API =
     process.env.API_RUST_INTERNAL_URL ||
     import.meta.env.PUBLIC_API_RUST_URL ||
-    "http://localhost:8002";
+    "http://localhost:3002";
 
   const langs = ["en", "ko", "ja"];
   const perPage = 100;

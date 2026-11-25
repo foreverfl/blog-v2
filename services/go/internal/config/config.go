@@ -40,7 +40,7 @@ func Load() *Config {
 		RedisURL:                     getEnv("REDIS_URL", "redis://localhost:6379"),
 		OpenAIAPIKey:                 getEnv("OPENAI_API_KEY", ""),
 		ApiSecret:                    getEnv("API_SECRET", ""),
-		RustAPIURL:                   getEnv("RUST_API_URL", "http://localhost:8002"),
+		RustAPIURL:                   getEnv("RUST_API_URL", "http://localhost:3002"),
 	}
 
 	required := map[string]string{
