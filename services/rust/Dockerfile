@@ -1,4 +1,4 @@
-FROM rust:1.93 AS builder
+FROM rust:1.100 AS builder
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir src && echo "fn main() {}" > src/main.rs && cargo build --release && rm -rf src
