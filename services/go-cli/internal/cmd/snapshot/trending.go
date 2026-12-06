@@ -2,11 +2,62 @@ package snapshot
 
 import (
 	"fmt"
+	"io"
+	"net/http"
 	"strconv"
 	"strings"
 
 	"github.com/PuerkitoBio/goquery"
+
+	"blog-go-cli/internal/client/github"
 )
+
+// Tests replace these two with fakes.
+var (
+	fetchTrendingPage = fetchTrendingPageHTML
+	fetchRepo         = github.FetchRepo
+)
+
+// fetchTrendingPageHTML returns the HTML of github.com/trending for since ("daily" or "monthly"), or an error naming the HTTP status when it is not 200.
+func fetchTrendingPageHTML(since string) (string, error) {
+	response, err := http.Get("https://github.com/trending?since=" + since)
+	if err != nil {
+		return "", err
+	}
+	defer response.Body.Close()
+
+	if response.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("trending %s: HTTP %d", since, response.StatusCode)
+	}
+	html, err := io.ReadAll(response.Body)
+	if err != nil {
+		return "", err
+	}
+	return string(html), nil
+}
+
+// collectTrending returns the repos on the trending page for since in page order, each filled from GET /repos and carrying its stars today / this month.
+func collectTrending(since string) ([]snapshotRow, error) {
+	html, err := fetchTrendingPage(since)
+	if err != nil {
+		return nil, err
+	}
+	pageRows, err := parseTrending(html)
+	if err != nil {
+		return nil, err
+	}
+
+	var trendingRows []snapshotRow
+	for _, pageRow := range pageRows {
+		repo, err := fetchRepo(pageRow.fullName)
+		if err != nil {
+			return nil, err
+		}
+		starsToday := pageRow.starsToday
+		trendingRows = append(trendingRows, snapshotRow{repo: repo, starsToday: &starsToday})
+	}
+	return trendingRows, nil
+}
 
 type trendingRow struct {
 	rank       int
