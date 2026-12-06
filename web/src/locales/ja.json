@@ -55,6 +55,7 @@
   "map_save": "保存",
   "map_saved": "保存しました",
   "github_col_rank": "順位",
+  "github_col_delta": "変動",
   "github_col_name": "リポジトリ",
   "github_col_stars": "スター",
   "github_col_language": "言語",

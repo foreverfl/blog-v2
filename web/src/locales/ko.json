@@ -55,6 +55,7 @@
   "map_save": "저장",
   "map_saved": "저장됨",
   "github_col_rank": "순위",
+  "github_col_delta": "변동",
   "github_col_name": "레포",
   "github_col_stars": "스타",
   "github_col_language": "언어",

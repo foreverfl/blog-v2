@@ -55,6 +55,7 @@
   "map_save": "Save",
   "map_saved": "Saved",
   "github_col_rank": "Rank",
+  "github_col_delta": "Change",
   "github_col_name": "Repository",
   "github_col_stars": "Stars",
   "github_col_language": "Language",
