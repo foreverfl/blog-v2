@@ -66,3 +66,20 @@ jobs:
             git push
           fi
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  import:
+    name: Import the jsonl into the DB on EC2
+    needs: classify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -eo pipefail
+            cd /home/ubuntu/app/blog-v2
+            # the commit hash, not main: raw.githubusercontent.com caches main for minutes and may miss the lines just pushed
+            curl -sf https://raw.githubusercontent.com/${{ github.repository }}/${{ needs.classify.outputs.commit }}/data/github_repo_kinds.jsonl \
+              | docker compose --env-file .env.prod -f docker-compose.prod.yml run --rm -T go-api collector github-kinds-import -
