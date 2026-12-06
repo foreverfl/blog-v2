@@ -7,4 +7,5 @@ test("the first ranking row marks a repo missing yesterday as NEW", async ({
 
   const firstRow = page.locator("tbody tr").first();
   await expect(firstRow.getByText("NEW", { exact: true })).toBeVisible();
+  await firstRow.scrollIntoViewIfNeeded();
 });
