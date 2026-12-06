@@ -5,13 +5,14 @@ import (
 	"os"
 
 	"blog-go-cli/internal/cmd/classify"
+	"blog-go-cli/internal/cmd/kindsimport"
 	"blog-go-cli/internal/cmd/snapshot"
 )
 
 // main dispatches to the subcommand named in os.Args[1] and exits 1 on any error.
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: go-cli <github-snapshot|github-classify> [args...]")
+		fmt.Fprintln(os.Stderr, "usage: go-cli <github-snapshot|github-classify|github-kinds-import> [args...]")
 		os.Exit(1)
 	}
 
@@ -21,6 +22,8 @@ func main() {
 		err = snapshot.Run(os.Args[2:])
 	case "github-classify":
 		err = classify.Run(os.Args[2:])
+	case "github-kinds-import":
+		err = kindsimport.Run(os.Args[2:])
 	default:
 		err = fmt.Errorf("unknown subcommand %q", os.Args[1])
 	}
