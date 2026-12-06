@@ -12,13 +12,17 @@ import (
 )
 
 type unit struct {
-	key    string
+	key string
+	// added to the stars range of the search; empty means every repo
 	filter string
+	// "daily" or "monthly" makes the unit a github.com/trending page instead of a search
+	since string
 }
 
-// filter is added to the stars range of the search; empty means every repo.
 var units = []unit{
 	{key: "overall", filter: ""},
+	{key: "trending-daily", since: "daily"},
+	{key: "trending-monthly", since: "monthly"},
 }
 
 var jst = time.FixedZone("JST", 9*60*60)
@@ -49,19 +53,41 @@ func Run(args []string) error {
 	}
 
 	snapshotDate := time.Now().In(jst).Format(time.DateOnly)
+	return collectAndSaveUnits(selectedUnits, func(category string, unitRows []snapshotRow) error {
+		if err := saveSnapshot(ctx, pool, snapshotDate, category, unitRows); err != nil {
+			return err
+		}
+		fmt.Printf("%s %s: saved %d repos\n", snapshotDate, category, len(unitRows))
+		return nil
+	})
+}
+
+// collectAndSaveUnits collects each unit in order and hands its rows to save, stopping at the first error so earlier units stay saved.
+func collectAndSaveUnits(selectedUnits []unit, save func(category string, unitRows []snapshotRow) error) error {
 	for _, selected := range selectedUnits {
-		unitRepos, err := github.CollectTopRepos(selected.filter)
+		unitRows, err := collectUnit(selected)
 		if err != nil {
+			return fmt.Errorf("%s: %w", selected.key, err)
+		}
+		if err := save(selected.key, unitRows); err != nil {
 			return err
 		}
-		unitRows := make([]snapshotRow, 0, len(unitRepos))
-		for _, unitRepo := range unitRepos {
-			unitRows = append(unitRows, snapshotRow{repo: unitRepo})
-		}
-		if err := saveSnapshot(ctx, pool, snapshotDate, selected.key, unitRows); err != nil {
-			return err
-		}
-		fmt.Printf("%s %s: saved %d repos\n", snapshotDate, selected.key, len(unitRepos))
 	}
 	return nil
+}
+
+// collectUnit returns the rows of one unit: the trending page when since is set, the stars search otherwise.
+func collectUnit(selected unit) ([]snapshotRow, error) {
+	if selected.since != "" {
+		return collectTrending(selected.since)
+	}
+	unitRepos, err := github.CollectTopRepos(selected.filter)
+	if err != nil {
+		return nil, err
+	}
+	unitRows := make([]snapshotRow, 0, len(unitRepos))
+	for _, unitRepo := range unitRepos {
+		unitRows = append(unitRows, snapshotRow{repo: unitRepo})
+	}
+	return unitRows, nil
 }
