@@ -185,9 +185,7 @@ export default function GithubRank({ lan }: { lan: string }) {
                 className="cursor-pointer hover:bg-gray-100 dark:hover:bg-neutral-800"
               >
                 <td className={CELL}>{repo.rank}</td>
-                <td className={CELL}>
-                  {rankDelta(repo.prev_rank, repo.rank)}
-                </td>
+                <td className={CELL}>{rankDelta(repo.prev_rank, repo.rank)}</td>
                 <td className={CELL}>{repo.full_name}</td>
                 <td className={CELL}>{repo.stars.toLocaleString("en-US")}</td>
                 <td className={CELL}>{repo.language ?? "—"}</td>
