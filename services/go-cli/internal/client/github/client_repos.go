@@ -41,3 +41,23 @@ func FetchReadme(fullName string) (string, error) {
 	}
 	return string(readmeRunes), nil
 }
+
+// FetchLanguages returns the bytes of code per language in the repo fullName ("owner/name"), such as {"TypeScript": 123456, "Rust": 2345}.
+// It fails with an error naming the HTTP status when GitHub does not answer 200.
+func FetchLanguages(fullName string) (map[string]int, error) {
+	response, err := get("https://api.github.com/repos/" + fullName + "/languages")
+	if err != nil {
+		return nil, err
+	}
+	defer response.Body.Close()
+
+	if response.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("languages %s: HTTP %d", fullName, response.StatusCode)
+	}
+
+	var bytesByLanguage map[string]int
+	if err := json.NewDecoder(response.Body).Decode(&bytesByLanguage); err != nil {
+		return nil, err
+	}
+	return bytesByLanguage, nil
+}
