@@ -1,0 +1,29 @@
+name: GitHub Rank
+
+on:
+  schedule:
+    - cron: "0 20 * * *" # daily at 05:00 JST (20:00 UTC), an hour after the Hacker News pipeline
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-rank
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect today's GitHub ranking on EC2
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd /home/ubuntu/app/blog-v2
+            # -T: the ssh session has no terminal for compose to attach to
+            docker compose --env-file .env.prod -f docker-compose.prod.yml run --rm -T go-api collector github-snapshot
