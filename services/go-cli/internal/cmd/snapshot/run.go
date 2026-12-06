@@ -54,7 +54,11 @@ func Run(args []string) error {
 		if err != nil {
 			return err
 		}
-		if err := saveSnapshot(ctx, pool, snapshotDate, selected.key, unitRepos); err != nil {
+		unitRows := make([]snapshotRow, 0, len(unitRepos))
+		for _, unitRepo := range unitRepos {
+			unitRows = append(unitRows, snapshotRow{repo: unitRepo})
+		}
+		if err := saveSnapshot(ctx, pool, snapshotDate, selected.key, unitRows); err != nil {
 			return err
 		}
 		fmt.Printf("%s %s: saved %d repos\n", snapshotDate, selected.key, len(unitRepos))
