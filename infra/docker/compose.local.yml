@@ -46,7 +46,7 @@ services:
 
   # Auth (axum)
   auth-api:
-    image: rust:1.93
+    image: rust:1.100
     container_name: ${STACK_PREFIX:-blog}-auth-api
     working_dir: /app
     ports:
@@ -70,7 +70,7 @@ services:
 
   # Rust (axum)
   rust-api:
-    image: rust:1.93
+    image: rust:1.100
     container_name: ${STACK_PREFIX:-blog}-rust-api
     working_dir: /app
     ports:
