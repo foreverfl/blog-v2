@@ -20,8 +20,12 @@ pub async fn list_ranking(
         SELECT s.snapshot_date, s.rank, s.full_name, s.url, s.description,
                d.description_ko, d.description_ja, s.stars,
                s.language, s.topics, s.repo_created_at, s.stars_today,
-               k.kind, COALESCE(k.languages, '{}') AS languages
+               k.kind, COALESCE(k.languages, '{}') AS languages, y.rank AS prev_rank
         FROM collector.github_repo_snapshots s
+        LEFT JOIN collector.github_repo_snapshots y
+               ON y.category = s.category
+              AND y.full_name = s.full_name
+              AND y.snapshot_date = s.snapshot_date - 1
         LEFT JOIN collector.github_repo_kinds k ON k.full_name = s.full_name
         LEFT JOIN collector.github_repo_descriptions d ON d.full_name = s.full_name
         WHERE s.category = $1
