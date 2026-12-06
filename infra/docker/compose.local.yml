@@ -48,6 +48,7 @@ services:
   auth-api:
     image: rust:1.100
     container_name: ${STACK_PREFIX:-blog}-auth-api
+    restart: on-failure:5
     working_dir: /app
     ports:
       - "${AUTH_PORT:-8001}:8001"
@@ -72,6 +73,7 @@ services:
   rust-api:
     image: rust:1.100
     container_name: ${STACK_PREFIX:-blog}-rust-api
+    restart: on-failure:5
     working_dir: /app
     ports:
       - "${RUST_PORT:-8002}:8002"
@@ -95,6 +97,7 @@ services:
   go-api:
     image: golang:1.26
     container_name: ${STACK_PREFIX:-blog}-go-api
+    restart: on-failure:5
     working_dir: /app
     ports:
       - "${GO_PORT:-8003}:8003"
@@ -119,6 +122,7 @@ services:
   haskell-api:
     image: haskell:9.14
     container_name: ${STACK_PREFIX:-blog}-haskell-api
+    restart: on-failure:5
     working_dir: /app
     ports:
       - "${HASKELL_PORT:-8004}:8004"
