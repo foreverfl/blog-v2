@@ -1,5 +1,6 @@
 import RepoModal from "@/components/github/RepoModal";
 import { listUrl } from "@/components/github/list-url";
+import { rankDelta } from "@/components/github/rank-delta";
 import LoadMoreSentinel from "@/components/molecules/LoadMoreSentinel";
 import { RUST_API } from "@/lib/api-base";
 import "@/lib/i18n";
@@ -21,6 +22,7 @@ export type RepoRow = {
   stars_today: number | null;
   kind: string | null;
   languages: string[];
+  prev_rank: number | null;
 };
 
 // One tab until the trending collection lands.
@@ -168,6 +170,7 @@ export default function GithubRank({ lan }: { lan: string }) {
           <thead>
             <tr>
               <th className={CELL}>{t("github_col_rank")}</th>
+              <th className={CELL}>{t("github_col_delta")}</th>
               <th className={CELL}>{t("github_col_name")}</th>
               <th className={CELL}>{t("github_col_stars")}</th>
               <th className={CELL}>{t("github_col_language")}</th>
@@ -182,6 +185,9 @@ export default function GithubRank({ lan }: { lan: string }) {
                 className="cursor-pointer hover:bg-gray-100 dark:hover:bg-neutral-800"
               >
                 <td className={CELL}>{repo.rank}</td>
+                <td className={CELL}>
+                  {rankDelta(repo.prev_rank, repo.rank)}
+                </td>
                 <td className={CELL}>{repo.full_name}</td>
                 <td className={CELL}>{repo.stars.toLocaleString("en-US")}</td>
                 <td className={CELL}>{repo.language ?? "—"}</td>
