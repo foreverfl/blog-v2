@@ -171,7 +171,7 @@ components:
             $ref: '#/components/schemas/RepoRow'
     RepoRow:
       type: object
-      required: [rank, full_name, url, description, description_ko, description_ja, stars, language, topics, repo_created_at, stars_today, kind, languages]
+      required: [rank, full_name, url, description, description_ko, description_ja, stars, language, topics, repo_created_at, stars_today, kind, languages, prev_rank]
       properties:
         rank:
           type: integer
@@ -212,3 +212,7 @@ components:
           items:
             type: string
           description: Up to 3 languages, most bytes first; empty until the repo is classified.
+        prev_rank:
+          type: [integer, 'null']
+          example: 3
+          description: Rank in the same category the day before; null when the repo was not in it.

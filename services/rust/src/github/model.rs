@@ -4,7 +4,8 @@ use serde::{Deserialize, Serialize};
 /// One repo of a day's ranking: a github_repo_snapshots row joined to its github_repo_kinds row.
 ///
 /// kind is null and languages empty for a repo that has not been classified yet;
-/// description_ko and description_ja are null until its github_repo_descriptions row is written.
+/// description_ko and description_ja are null until its github_repo_descriptions row is written;
+/// prev_rank is null when the repo was not in the same category the day before.
 #[derive(Debug, Clone, Serialize, sqlx::FromRow)]
 pub struct RepoRow {
     pub rank: i16,
@@ -20,6 +21,7 @@ pub struct RepoRow {
     pub stars_today: Option<i32>,
     pub kind: Option<String>,
     pub languages: Vec<String>,
+    pub prev_rank: Option<i16>,
 }
 
 /// A RepoRow together with the snapshot_date it was read from.
