@@ -127,7 +127,7 @@ services:
     restart: on-failure:5
     working_dir: /app
     ports:
-      - "${HASKELL_PORT:-3004}:8004"
+      - "${HASKELL_PORT:-3004}:3004"
     env_file: .env.local
     environment:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4317
