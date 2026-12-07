@@ -102,7 +102,7 @@ services:
     restart: on-failure:5
     working_dir: /app
     ports:
-      - "${GO_PORT:-3003}:8003"
+      - "${GO_PORT:-3003}:3003"
     env_file: .env.local
     environment:
       # Cross-service call inside the compose network, not host localhost

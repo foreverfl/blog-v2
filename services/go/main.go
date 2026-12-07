@@ -144,8 +144,8 @@ func main() {
 	handle("GET /hackernews/inspect/webp", handler.InspectWebpHandler(cfg, hackernewsImagesClient))
 	handle("GET /hackernews/inspect/db", handler.InspectDBHandler(cfg))
 
-	slog.Info("go-api listening on :8003")
-	slog.Error("server exited", "err", http.ListenAndServe(":8003",
+	slog.Info("go-api listening on :3003")
+	slog.Error("server exited", "err", http.ListenAndServe(":3003",
 		otelhttp.NewHandler(middleware.Logging(mux), "request")))
 	os.Exit(1)
 }
