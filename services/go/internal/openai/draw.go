@@ -44,10 +44,10 @@ func (s *Service) Draw(ctx context.Context, r2Client *r2.Client, date string) ([
 
 	promptJSON, _ := json.Marshal(fullPrompt)
 
-	// gpt-image-1.5 has no go-openai constant yet, so the model id is a literal.
+	// gpt-image-2.6-sunburst has no go-openai constant yet, so the model id is a literal.
 	// It does not accept response_format and always returns b64_json.
 	reqBody := oai.ImageRequest{
-		Model:   "gpt-image-1.5",
+		Model:   "gpt-image-2.6-sunburst",
 		Prompt:  string(promptJSON),
 		N:       1,
 		Size:    oai.CreateImageSize1024x1024,
