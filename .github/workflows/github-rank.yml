@@ -26,6 +26,8 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
+          # collecting takes about 12 minutes; the default timeout is 10
+          command_timeout: 30m
           script: |
             set -e
             # exec into the running container: run would pull go-api:latest, which GHCR denies once the deploy login has expired
