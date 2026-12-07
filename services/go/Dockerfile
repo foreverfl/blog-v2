@@ -25,5 +25,5 @@ ENV HOME=/home/app
 COPY --from=builder /app/blog-go-api /usr/local/bin/
 COPY --from=collector-builder /cli/collector /usr/local/bin/
 USER app:app
-EXPOSE 8003
+EXPOSE 3003
 CMD ["blog-go-api"]
