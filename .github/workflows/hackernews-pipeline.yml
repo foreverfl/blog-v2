@@ -182,7 +182,10 @@ jobs:
           fi
 
       - name: Generate cover image
+        id: draw
         if: steps.check.outputs.skip == 'false'
+        # a post without a cover still gets imported; the last step turns the job red
+        continue-on-error: true
         run: |
           DATE="${{ steps.date.outputs.value }}"
           echo "==> POST /hackernews/draw/${DATE}"
@@ -194,17 +197,24 @@ jobs:
             exit 1
           fi
 
-          # draw is a single image generation; wait for it to finish
           for i in $(seq 1 20); do
             sleep 15
-            STATUS=$(curl -sf "${BACKEND_GO_URL}/hackernews/status/${DATE}" \
+            STATUS=$(curl -sf "${BACKEND_GO_URL}/hackernews/draw/status/${DATE}" \
               -H "Authorization: Bearer ${API_SECRET}")
-            echo "  [$i] $(echo "$STATUS" | jq -c '.')"
-            if [ "$i" -ge 4 ]; then
-              echo "Draw step waited 60s — proceeding."
+            PHASE=$(echo "$STATUS" | jq -r '.phase')
+            echo "  [$i] phase=${PHASE}"
+            if [ "$PHASE" = "done" ]; then
+              echo "Draw complete."
               break
+            elif [ "$PHASE" = "error" ]; then
+              echo "Draw failed: $(echo "$STATUS" | jq -r '.message')"
+              exit 1
             fi
           done
+          if [ "$PHASE" != "done" ]; then
+            echo "Draw timed out. Last phase=${PHASE}"
+            exit 1
+          fi
 
       - name: Import to database
         if: steps.check.outputs.skip == 'false'
@@ -247,3 +257,9 @@ jobs:
       - name: Trigger blog rebuild
         if: steps.check.outputs.skip == 'false'
         run: curl -sf -X POST "${{ secrets.CF_PAGES_BLOG_FRONT_DEPLOY_HOOK }}"
+
+      - name: Fail when the cover image failed
+        if: steps.draw.outcome == 'failure'
+        run: |
+          echo "The post went out without a cover image. See 「Generate cover image」 above."
+          exit 1
