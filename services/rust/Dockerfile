@@ -8,5 +8,5 @@ RUN touch src/main.rs && cargo build --release
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /app/target/release/blog-rust-api /usr/local/bin/
-EXPOSE 8002
+EXPOSE 3002
 CMD ["blog-rust-api"]

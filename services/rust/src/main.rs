@@ -100,8 +100,8 @@ async fn main() {
 
     let app = routes::create_router(state);
 
-    let listener = TcpListener::bind("0.0.0.0:8002").await.unwrap();
-    tracing::info!("rust-api listening on :8002");
+    let listener = TcpListener::bind("0.0.0.0:3002").await.unwrap();
+    tracing::info!("rust-api listening on :3002");
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await
