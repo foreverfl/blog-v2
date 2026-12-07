@@ -96,8 +96,8 @@ async fn main() {
 
     let app = routes::create_router(state);
 
-    let listener = TcpListener::bind("0.0.0.0:8001").await.unwrap();
-    tracing::info!("auth-api listening on :8001");
+    let listener = TcpListener::bind("0.0.0.0:3001").await.unwrap();
+    tracing::info!("auth-api listening on :3001");
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await

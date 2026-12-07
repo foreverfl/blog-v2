@@ -20,7 +20,7 @@ services:
     image: ghcr.io/foreverfl/blog-v2/auth-api:${IMAGE_TAG:-latest}
     container_name: blog-auth-api
     ports:
-      - "3001:8001"
+      - "3001:3001"
     env_file: .env.prod
     environment:
       # Host-level obs toolkit (work/observability) replaced the bundled stack
