@@ -28,9 +28,8 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             set -e
-            cd /home/ubuntu/app/blog-v2
-            # -T: the ssh session has no terminal for compose to attach to
-            docker compose --env-file .env.prod -f docker-compose.prod.yml run --rm -T go-api collector github-snapshot
+            # exec into the running container: run would pull go-api:latest, which GHCR denies once the deploy login has expired
+            docker exec blog-go-api collector github-snapshot
 
   classify:
     name: Classify new repos and commit the jsonl
@@ -79,7 +78,6 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             set -eo pipefail
-            cd /home/ubuntu/app/blog-v2
             # the commit hash, not main: raw.githubusercontent.com caches main for minutes and may miss the lines just pushed
             curl -sf https://raw.githubusercontent.com/${{ github.repository }}/${{ needs.classify.outputs.commit }}/data/github_repo_kinds.jsonl \
-              | docker compose --env-file .env.prod -f docker-compose.prod.yml run --rm -T go-api collector github-kinds-import -
+              | docker exec -i blog-go-api collector github-kinds-import -
