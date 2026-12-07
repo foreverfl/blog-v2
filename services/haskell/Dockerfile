@@ -8,5 +8,5 @@ RUN cabal build && cp $(cabal list-bin blog-haskell-api) /usr/local/bin/blog-has
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y libgmp10 ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /usr/local/bin/blog-haskell-api /usr/local/bin/
-EXPOSE 8004
+EXPOSE 3004
 CMD ["blog-haskell-api"]
