@@ -122,7 +122,7 @@ export default function GithubRank({ lan }: { lan: string }) {
   const repos = pages?.pages.flat() ?? [];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6">
+    <div className="mx-auto max-w-5xl px-4 pt-20 pb-6 md:pt-6">
       <div className="mb-4 flex gap-2 text-sm">
         {TABS.map((key) => (
           <button
