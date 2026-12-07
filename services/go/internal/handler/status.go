@@ -33,6 +33,22 @@ func SummarizeStatusHandler(cfg *config.Config, sm *common.StatusManager) http.H
 	}
 }
 
+// DrawStatusHandler reports how the cover image for a date is going.
+//
+// Request:  GET /hackernews/draw/status[/{date}] with Authorization: Bearer <API_SECRET>
+// Response: 200 StatusEntry, e.g. {"phase":"error","message":"openai draw: …",…}; 401 {"error":"Unauthorized"}
+func DrawStatusHandler(cfg *config.Config, sm *common.StatusManager) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !common.CheckAuth(r, cfg.ApiSecret) {
+			common.WriteJSON(w, http.StatusUnauthorized, map[string]string{"error": "Unauthorized"})
+			return
+		}
+		date := dateutil.ResolveDate(r.PathValue("date"))
+		entry := sm.Get(common.StatusKey("draw", date))
+		common.WriteJSON(w, 200, entry)
+	}
+}
+
 func PipelineStatusHandler(cfg *config.Config, r2c *r2.Client) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !common.CheckAuth(r, cfg.ApiSecret) {

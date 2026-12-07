@@ -349,6 +349,36 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
 
+  /hackernews/draw/status:
+    get:
+      tags: [Hacker News]
+      operationId: getDrawStatusToday
+      summary: Get draw task status for today
+      description: Returns the in-memory `StatusEntry` for the running or last draw task (today).
+      security:
+        - hackernewsSecret: []
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /hackernews/draw/status/{date}:
+    get:
+      tags: [Hacker News]
+      operationId: getDrawStatusByDate
+      summary: Get draw task status for a specific date
+      description: Same as `GET /hackernews/draw/status` but for the given date.
+      security:
+        - hackernewsSecret: []
+      parameters:
+        - $ref: '#/components/parameters/Date'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
   /hackernews/inspect/json:
     get:
       tags: [Hacker News]

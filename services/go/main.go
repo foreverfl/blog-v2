@@ -136,6 +136,10 @@ func main() {
 	handle("POST /hackernews/draw", draw)
 	handle("POST /hackernews/draw/{date}", draw)
 
+	drawStatus := handler.DrawStatusHandler(cfg, statusManager)
+	handle("GET /hackernews/draw/status", drawStatus)
+	handle("GET /hackernews/draw/status/{date}", drawStatus)
+
 	// UR vacant rooms
 	handle("GET /ur/listings", urhandler.ListingsHandler(cfg))
 
