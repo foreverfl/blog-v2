@@ -1,22 +1,33 @@
-import type { RepoRow } from "@/components/github/GithubRank";
+import type { KindCount, RepoRow } from "@/components/github/GithubRank";
 import { pickDescription } from "@/components/github/description";
+import { useAuth } from "@/lib/context/auth-context";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 type RepoModalProps = {
   /** The repo to show, or null to keep the dialog closed. */
   repo: RepoRow | null;
+  /** Every kind from GET /github/kinds, offered to the admin as choices. */
+  kinds: KindCount[];
+  onKindChange: (repo: RepoRow, kind: string) => void;
   onClose: () => void;
 };
 
 /**
  * Native dialog for one repo row: the name linking to GitHub, description in the page language (original below it when translated), topics, category, languages, stars and creation date.
+ * The admin sees the category as a select that saves on change.
  *
- * @param props - { repo, onClose }
+ * @param props - { repo, kinds, onKindChange, onClose }
  * @returns the dialog, open whenever repo is not null
  */
-export default function RepoModal({ repo, onClose }: RepoModalProps) {
+export default function RepoModal({
+  repo,
+  kinds,
+  onKindChange,
+  onClose,
+}: RepoModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { isAdmin } = useAuth();
   const { t, i18n } = useTranslation();
   const shownDescription = repo ? pickDescription(i18n.language, repo) : null;
 
@@ -76,7 +87,25 @@ export default function RepoModal({ repo, onClose }: RepoModalProps) {
           )}
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt>{t("github_field_kind")}</dt>
-            <dd>{repo.kind ?? "—"}</dd>
+            <dd>
+              {isAdmin ? (
+                <select
+                  value={repo.kind ?? ""}
+                  onChange={(event) => onKindChange(repo, event.target.value)}
+                  aria-label={t("github_field_kind")}
+                  className="rounded-md border border-gray-400 bg-transparent px-2 py-0.5 dark:border-gray-600"
+                >
+                  {repo.kind === null && <option value="">—</option>}
+                  {kinds.map((kindCount) => (
+                    <option key={kindCount.name} value={kindCount.name}>
+                      {kindCount.name}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                (repo.kind ?? "—")
+              )}
+            </dd>
             <dt>{t("github_col_language")}</dt>
             <dd>
               {repo.languages.length > 0 ? repo.languages.join(", ") : "—"}
