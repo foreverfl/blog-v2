@@ -32,8 +32,10 @@ pub struct DatedRepoRow {
     pub repo: RepoRow,
 }
 
+/// Query of GET /github/overall and GET /github/trending; only trending reads since.
 #[derive(Debug, Deserialize)]
-pub struct ListOverallQuery {
+pub struct ListRankingQuery {
+    pub since: Option<String>,
     pub date: Option<String>,
     pub limit: Option<i64>,
     pub offset: Option<i64>,
@@ -41,7 +43,7 @@ pub struct ListOverallQuery {
     pub kind: Option<String>,
 }
 
-/// Body of GET /github/overall.
+/// Body of GET /github/overall and GET /github/trending.
 #[derive(Debug, Serialize)]
 pub struct RankingResponse {
     pub date: NaiveDate,

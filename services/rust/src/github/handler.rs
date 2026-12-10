@@ -6,7 +6,7 @@ use chrono::NaiveDate;
 use crate::config::AppState;
 use crate::types::ApiError;
 
-use super::model::{KindsResponse, LanguagesResponse, ListOverallQuery, RankingResponse};
+use super::model::{KindsResponse, LanguagesResponse, ListRankingQuery, RankingResponse};
 use super::store;
 
 const DEFAULT_LIMIT: i64 = 100;
@@ -15,6 +15,7 @@ const MAX_LIMIT: i64 = 1000;
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/overall", get(list_overall))
+        .route("/trending", get(list_trending))
         .route("/languages", get(list_languages))
         .route("/kinds", get(list_kinds))
 }
@@ -52,7 +53,29 @@ async fn list_languages(
 // 400 on a malformed date; 404 when that day has no rows.
 async fn list_overall(
     State(state): State<AppState>,
-    Query(query): Query<ListOverallQuery>,
+    Query(query): Query<ListRankingQuery>,
+) -> Result<Json<RankingResponse>, ApiError> {
+    list_category_ranking(&state, "overall", &query).await
+}
+
+// GET /github/trending?since=daily|monthly&date=YYYY-MM-DD&limit=&offset=&lang=&kind=
+//
+// Response: the same as GET /github/overall, read from 'trending-daily' (since absent or daily)
+// or 'trending-monthly' (since=monthly). 400 on any other since.
+async fn list_trending(
+    State(state): State<AppState>,
+    Query(query): Query<ListRankingQuery>,
+) -> Result<Json<RankingResponse>, ApiError> {
+    let category = pick_trending_category(query.since.as_deref())?;
+    list_category_ranking(&state, category, &query).await
+}
+
+/// Returns one page of `category`'s ranking for the query's date, limit, offset, lang and kind;
+/// BadRequest on a malformed date, NotFound when that day has no rows.
+async fn list_category_ranking(
+    state: &AppState,
+    category: &str,
+    query: &ListRankingQuery,
 ) -> Result<Json<RankingResponse>, ApiError> {
     let date = parse_date(query.date.as_deref())?;
     let limit = clamp_limit(query.limit);
@@ -60,19 +83,35 @@ async fn list_overall(
     let language = query.lang.as_deref();
     let kind = query.kind.as_deref();
     let rows =
-        store::list_ranking(&state.db, "overall", date, language, kind, limit, offset).await?;
+        store::list_ranking(&state.db, category, date, language, kind, limit, offset).await?;
     let snapshot_date = match rows.first() {
         Some(first) => first.snapshot_date,
-        None => day_of_empty_page(&state, date, language.or(kind), offset).await?,
+        None => day_of_empty_page(state, category, date, language.or(kind), offset).await?,
     };
     let repos = rows.into_iter().map(|row| row.repo).collect();
-    Ok(Json(RankingResponse { date: snapshot_date, repos }))
+    Ok(Json(RankingResponse {
+        date: snapshot_date,
+        repos,
+    }))
+}
+
+/// Maps ?since= to its snapshot category: absent or "daily" is trending-daily, "monthly" is
+/// trending-monthly; BadRequest on anything else.
+fn pick_trending_category(since: Option<&str>) -> Result<&'static str, ApiError> {
+    match since {
+        None | Some("daily") => Ok("trending-daily"),
+        Some("monthly") => Ok("trending-monthly"),
+        Some(other) => Err(ApiError::BadRequest(format!(
+            "since must be daily or monthly: {other}"
+        ))),
+    }
 }
 
 /// Finds the day an empty page (past the end, or no repo matching a `filter` such as lang or kind)
 /// belongs to, so it can answer 200 with no repos; NotFound when the day itself has no rows.
 async fn day_of_empty_page(
     state: &AppState,
+    category: &str,
     date: Option<NaiveDate>,
     filter: Option<&str>,
     offset: i64,
@@ -80,7 +119,7 @@ async fn day_of_empty_page(
     if !can_page_be_empty(filter, offset) {
         return Err(ApiError::NotFound);
     }
-    let first_rows = store::list_ranking(&state.db, "overall", date, None, None, 1, 0).await?;
+    let first_rows = store::list_ranking(&state.db, category, date, None, None, 1, 0).await?;
     first_rows
         .first()
         .map(|first| first.snapshot_date)
@@ -146,5 +185,31 @@ mod tests {
     #[test]
     fn clamp_offset_turns_negative_into_zero() {
         assert_eq!(clamp_offset(Some(-5)), 0);
+    }
+
+    #[test]
+    fn trending_without_since_is_daily() {
+        assert_eq!(pick_trending_category(None).unwrap(), "trending-daily");
+    }
+
+    #[test]
+    fn trending_since_daily_is_daily() {
+        assert_eq!(
+            pick_trending_category(Some("daily")).unwrap(),
+            "trending-daily"
+        );
+    }
+
+    #[test]
+    fn trending_since_monthly_is_monthly() {
+        assert_eq!(
+            pick_trending_category(Some("monthly")).unwrap(),
+            "trending-monthly"
+        );
+    }
+
+    #[test]
+    fn trending_since_weekly_is_bad_request() {
+        assert!(pick_trending_category(Some("weekly")).is_err());
     }
 }
