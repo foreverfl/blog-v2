@@ -80,6 +80,73 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /github/trending:
+    get:
+      tags: [GitHub]
+      operationId: listTrending
+      summary: List one day's trending ranking
+      description: Returns the day's trending repos ordered by rank, from 'trending-daily' or 'trending-monthly' by since. Without date, the latest day collected. Every other parameter and the response work as in GET /github/overall.
+      security: []
+      parameters:
+        - name: since
+          in: query
+          description: Which GitHub trending list to read; any other value is 400.
+          schema:
+            type: string
+            enum: [daily, monthly]
+            default: daily
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+          example: 2026-11-03
+        - name: limit
+          in: query
+          description: Rows to return; values above 1000 are cut to 1000.
+          schema:
+            type: integer
+            default: 100
+            minimum: 1
+            maximum: 1000
+        - name: offset
+          in: query
+          description: Rows to skip before the page starts; negative values count as 0.
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: lang
+          in: query
+          description: Keeps only repos whose primary language (as GitHub reports it) equals this value, before offset and limit count.
+          schema:
+            type: string
+          example: Rust
+        - name: kind
+          in: query
+          description: Keeps only repos classified as this kind, before offset and limit count. With lang, a repo must match both.
+          schema:
+            type: string
+          example: ai-llm
+      responses:
+        '200':
+          description: The day and its repos. repos is empty when offset is past the last row or no repo matches lang or kind.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ranking'
+        '400':
+          description: since is not daily or monthly, or date is not YYYY-MM-DD.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: No rows for that day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /github/languages:
     get:
       tags: [GitHub]
