@@ -66,5 +66,11 @@
   "github_field_created_at": "Created",
   "github_field_kind": "Category",
   "github_field_topics": "Topics",
-  "github_field_stars_today": "Stars today"
+  "github_field_stars_today": "Stars today",
+  "github_settings": "Settings",
+  "github_settings_kinds": "Kinds",
+  "github_kind_name": "Name",
+  "github_kind_description": "Description",
+  "github_kind_save": "Save",
+  "github_kind_add": "Add"
 }
