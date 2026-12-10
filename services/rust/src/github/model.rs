@@ -85,3 +85,16 @@ pub struct KindCount {
 pub struct KindsResponse {
     pub kinds: Vec<KindCount>,
 }
+
+/// Body of PUT /github/kinds/{name}.
+#[derive(Debug, Deserialize)]
+pub struct SaveKindBody {
+    pub description: String,
+}
+
+/// One github_kinds row; the response of PUT /github/kinds/{name}.
+#[derive(Debug, Serialize, sqlx::FromRow)]
+pub struct Kind {
+    pub name: String,
+    pub description: String,
+}

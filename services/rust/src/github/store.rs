@@ -1,7 +1,7 @@
 use chrono::NaiveDate;
 use sqlx::PgPool;
 
-use super::model::{DatedLanguageCount, DatedRepoRow, KindCount};
+use super::model::{DatedLanguageCount, DatedRepoRow, Kind, KindCount};
 
 /// Lists one category's repos of a day by rank, only those whose `language` and `kind` match when given,
 /// skipping `offset` rows and returning at most `limit`; the latest day when `date` is None.
@@ -82,5 +82,26 @@ pub async fn count_kinds(pool: &PgPool) -> Result<Vec<KindCount>, sqlx::Error> {
         "#,
     )
     .fetch_all(pool)
+    .await
+}
+
+/// Adds the kind `name`, or replaces its description when it already exists; returns the saved row.
+#[tracing::instrument(name = "github.upsert_kind", skip(pool))]
+pub async fn upsert_kind(
+    pool: &PgPool,
+    name: &str,
+    description: &str,
+) -> Result<Kind, sqlx::Error> {
+    sqlx::query_as::<_, Kind>(
+        r#"
+        INSERT INTO collector.github_kinds (name, description)
+        VALUES ($1, $2)
+        ON CONFLICT (name) DO UPDATE SET description = EXCLUDED.description
+        RETURNING name, description
+        "#,
+    )
+    .bind(name)
+    .bind(description)
+    .fetch_one(pool)
     .await
 }

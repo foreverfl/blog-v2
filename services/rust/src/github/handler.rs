@@ -1,12 +1,16 @@
-use axum::extract::{Query, State};
-use axum::routing::get;
+use axum::extract::{Path, Query, State};
+use axum::http::HeaderMap;
+use axum::routing::{get, put};
 use axum::{Json, Router};
 use chrono::NaiveDate;
 
+use crate::auth;
 use crate::config::AppState;
 use crate::types::ApiError;
 
-use super::model::{KindsResponse, LanguagesResponse, ListRankingQuery, RankingResponse};
+use super::model::{
+    Kind, KindsResponse, LanguagesResponse, ListRankingQuery, RankingResponse, SaveKindBody,
+};
 use super::store;
 
 const DEFAULT_LIMIT: i64 = 100;
@@ -18,6 +22,42 @@ pub fn router() -> Router<AppState> {
         .route("/trending", get(list_trending))
         .route("/languages", get(list_languages))
         .route("/kinds", get(list_kinds))
+        .route("/kinds/{name}", put(save_kind))
+}
+
+// PUT /github/kinds/{name}
+//
+// Request: Authorization: Bearer <API_SECRET or admin JWT>, body { description }.
+// Response: 200 { name, description } after adding the kind, or replacing the description of an existing one.
+// 400 when name is not lowercase letters, digits and '-', or description is blank; 401 without a valid token.
+async fn save_kind(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+    Json(body): Json<SaveKindBody>,
+) -> Result<Json<Kind>, ApiError> {
+    auth::verify_secret_or_admin(&state.config, &headers)?;
+    check_kind_name(&name)?;
+    let description = body.description.trim();
+    if description.is_empty() {
+        return Err(ApiError::BadRequest("description must not be blank".into()));
+    }
+    let kind = store::upsert_kind(&state.db, &name, description).await?;
+    Ok(Json(kind))
+}
+
+/// Accepts a kind name made only of lowercase ASCII letters, digits and '-' ("data-db");
+/// BadRequest on an empty name or any other character ("Game", "data db").
+fn check_kind_name(name: &str) -> Result<(), ApiError> {
+    let is_allowed_char = |character: char| {
+        character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'
+    };
+    if name.is_empty() || !name.chars().all(is_allowed_char) {
+        return Err(ApiError::BadRequest(format!(
+            "kind name must be lowercase letters, digits and '-': {name}"
+        )));
+    }
+    Ok(())
 }
 
 // GET /github/kinds
@@ -211,5 +251,20 @@ mod tests {
     #[test]
     fn trending_since_weekly_is_bad_request() {
         assert!(pick_trending_category(Some("weekly")).is_err());
+    }
+
+    #[test]
+    fn kind_name_in_lowercase_is_ok() {
+        assert!(check_kind_name("game").is_ok());
+    }
+
+    #[test]
+    fn kind_name_with_uppercase_is_bad_request() {
+        assert!(check_kind_name("Game").is_err());
+    }
+
+    #[test]
+    fn kind_name_with_space_is_bad_request() {
+        assert!(check_kind_name("data db").is_err());
     }
 }
