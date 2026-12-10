@@ -236,6 +236,68 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /github/repos/{owner}/{repo}/kind:
+    put:
+      tags: [GitHub]
+      operationId: saveRepoKind
+      summary: Change one repo's kind by hand
+      description: >-
+        Replaces the kind of the repo's collector.github_repo_kinds row and sets is_manual to true,
+        so the next import leaves it alone.
+      security:
+        - bearerAuth: []
+        - apiSecret: []
+      parameters:
+        - name: owner
+          in: path
+          required: true
+          schema:
+            type: string
+          example: kubernetes
+        - name: repo
+          in: path
+          required: true
+          schema:
+            type: string
+          example: kubernetes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind]
+              properties:
+                kind:
+                  type: string
+                  description: A name in collector.github_kinds.
+                  example: infra-devops
+      responses:
+        '200':
+          description: The repo's kind row after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepoKind'
+        '400':
+          description: kind is not a name in collector.github_kinds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid API_SECRET / admin JWT.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: The repo has no row in collector.github_repo_kinds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -249,6 +311,19 @@ components:
       description: Shared API_SECRET used by trusted internal callers.
 
   schemas:
+    RepoKind:
+      type: object
+      required: [full_name, kind, is_manual]
+      properties:
+        full_name:
+          type: string
+          example: kubernetes/kubernetes
+        kind:
+          type: string
+          example: infra-devops
+        is_manual:
+          type: boolean
+          example: true
     Kind:
       type: object
       required: [name, description]
