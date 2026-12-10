@@ -22,3 +22,22 @@ test("the filter row wraps on a phone so the page does not scroll sideways", asy
   expect(pageWidth).toBeLessThanOrEqual(390);
   await languageSelect.scrollIntoViewIfNeeded();
 });
+
+test("the table fits a phone with the language and kind columns hidden", async ({
+  page,
+}) => {
+  await page.goto("/ko/trends/github");
+  const firstRow = page.locator("tbody tr").first();
+  await expect(firstRow).toBeVisible();
+
+  const tableBox = page.locator("div.overflow-x-auto").first();
+  const { scrollWidth, clientWidth } = await tableBox.evaluate((box) => ({
+    scrollWidth: box.scrollWidth,
+    clientWidth: box.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+
+  const starsCell = firstRow.locator("td").nth(3);
+  await expect(starsCell).toBeInViewport();
+  await starsCell.scrollIntoViewIfNeeded();
+});
