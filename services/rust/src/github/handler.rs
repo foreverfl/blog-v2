@@ -9,7 +9,8 @@ use crate::config::AppState;
 use crate::types::ApiError;
 
 use super::model::{
-    Kind, KindsResponse, LanguagesResponse, ListRankingQuery, RankingResponse, SaveKindBody,
+    Kind, KindsResponse, LanguagesResponse, ListRankingQuery, RankingResponse, RepoKind,
+    SaveKindBody, SaveRepoKindBody,
 };
 use super::store;
 
@@ -23,6 +24,31 @@ pub fn router() -> Router<AppState> {
         .route("/languages", get(list_languages))
         .route("/kinds", get(list_kinds))
         .route("/kinds/{name}", put(save_kind))
+        .route("/repos/{owner}/{repo}/kind", put(save_repo_kind))
+}
+
+// PUT /github/repos/{owner}/{repo}/kind
+//
+// Request: Authorization: Bearer <API_SECRET or admin JWT>, body { kind }.
+// Response: 200 { full_name, kind, is_manual: true } after replacing the repo's kind by hand.
+// 400 when kind is not in github_kinds; 401 without a valid token; 404 when the repo has no kind row.
+async fn save_repo_kind(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path((owner, repo)): Path<(String, String)>,
+    Json(body): Json<SaveRepoKindBody>,
+) -> Result<Json<RepoKind>, ApiError> {
+    auth::verify_secret_or_admin(&state.config, &headers)?;
+    let full_name = join_full_name(&owner, &repo);
+    let repo_kind = store::update_repo_kind(&state.db, &full_name, &body.kind)
+        .await?
+        .ok_or(ApiError::NotFound)?;
+    Ok(Json(repo_kind))
+}
+
+/// Joins the path's owner and repo into a github full_name: ("kubernetes", "kubernetes") → "kubernetes/kubernetes".
+fn join_full_name(owner: &str, repo: &str) -> String {
+    format!("{owner}/{repo}")
 }
 
 // PUT /github/kinds/{name}
@@ -251,6 +277,14 @@ mod tests {
     #[test]
     fn trending_since_weekly_is_bad_request() {
         assert!(pick_trending_category(Some("weekly")).is_err());
+    }
+
+    #[test]
+    fn join_full_name_puts_a_slash_between() {
+        assert_eq!(
+            join_full_name("kubernetes", "kubernetes"),
+            "kubernetes/kubernetes"
+        );
     }
 
     #[test]

@@ -1,7 +1,9 @@
 use chrono::NaiveDate;
 use sqlx::PgPool;
 
-use super::model::{DatedLanguageCount, DatedRepoRow, Kind, KindCount};
+use crate::types::ApiError;
+
+use super::model::{DatedLanguageCount, DatedRepoRow, Kind, KindCount, RepoKind};
 
 /// Lists one category's repos of a day by rank, only those whose `language` and `kind` match when given,
 /// skipping `offset` rows and returning at most `limit`; the latest day when `date` is None.
@@ -104,4 +106,32 @@ pub async fn upsert_kind(
     .bind(description)
     .fetch_one(pool)
     .await
+}
+
+/// Sets the kind of the repo `full_name` and marks it as picked by hand; None when the repo has no
+/// github_repo_kinds row, BadRequest when `kind` is not a github_kinds name.
+#[tracing::instrument(name = "github.update_repo_kind", skip(pool))]
+pub async fn update_repo_kind(
+    pool: &PgPool,
+    full_name: &str,
+    kind: &str,
+) -> Result<Option<RepoKind>, ApiError> {
+    sqlx::query_as::<_, RepoKind>(
+        r#"
+        UPDATE collector.github_repo_kinds
+        SET kind = $2, is_manual = true
+        WHERE full_name = $1
+        RETURNING full_name, kind, is_manual
+        "#,
+    )
+    .bind(full_name)
+    .bind(kind)
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| match error {
+        sqlx::Error::Database(ref db_error) if db_error.is_foreign_key_violation() => {
+            ApiError::BadRequest(format!("unknown kind: {kind}"))
+        }
+        other => ApiError::Database(other),
+    })
 }

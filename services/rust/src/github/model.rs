@@ -98,3 +98,17 @@ pub struct Kind {
     pub name: String,
     pub description: String,
 }
+
+/// Body of PUT /github/repos/{owner}/{repo}/kind.
+#[derive(Debug, Deserialize)]
+pub struct SaveRepoKindBody {
+    pub kind: String,
+}
+
+/// One github_repo_kinds row after a hand edit; the response of PUT /github/repos/{owner}/{repo}/kind.
+#[derive(Debug, Serialize, sqlx::FromRow)]
+pub struct RepoKind {
+    pub full_name: String,
+    pub kind: String,
+    pub is_manual: bool,
+}
