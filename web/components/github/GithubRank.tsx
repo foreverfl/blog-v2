@@ -1,10 +1,18 @@
 import RepoModal from "@/components/github/RepoModal";
+import { repoKindUrl } from "@/components/github/kind-api";
 import { listUrl } from "@/components/github/list-url";
 import { rankDelta } from "@/components/github/rank-delta";
 import LoadMoreSentinel from "@/components/molecules/LoadMoreSentinel";
 import { RUST_API } from "@/lib/api-base";
+import { getValidAccessToken } from "@/lib/auth/token";
+import { useToast } from "@/lib/context/toast-context";
 import "@/lib/i18n";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { apiPut } from "@/lib/query/query";
+import {
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -28,7 +36,7 @@ export type RepoRow = {
 const TABS = ["overall", "trending-daily", "trending-monthly"];
 
 type LanguageCount = { name: string; count: number };
-type KindCount = { name: string; count: number };
+export type KindCount = { name: string; count: number };
 
 /**
  * Reads one page of the latest day's ranking for a tab from the rust api.
@@ -80,6 +88,22 @@ async function fetchKinds(): Promise<KindCount[]> {
   return body.kinds;
 }
 
+/**
+ * Sets one repo's kind by hand. Needs the admin login.
+ *
+ * @param fullName - "kubernetes/kubernetes"
+ * @param kind - a name from GET /github/kinds, e.g. "infra-devops"
+ * @returns resolves once the api answers 2xx; throws otherwise
+ */
+async function saveRepoKind(fullName: string, kind: string): Promise<void> {
+  const token = await getValidAccessToken();
+  await apiPut(
+    `${RUST_API}${repoKindUrl(fullName)}`,
+    { kind },
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+}
+
 const CELL =
   "border-b border-gray-700 px-3 py-2 text-left dark:border-gray-600";
 const WIDE_ONLY_CELL = `${CELL} hidden sm:table-cell`;
@@ -121,6 +145,25 @@ export default function GithubRank({ lan }: { lan: string }) {
       lastPage.length === 0 ? undefined : allPages.flat().length,
   });
   const repos = pages?.pages.flat() ?? [];
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+
+  /**
+   * Saves the kind picked in the modal, then reloads the table and the kind filter.
+   *
+   * @param repo - the row open in the modal
+   * @param newKind - "infra-devops"
+   */
+  async function changeRepoKind(repo: RepoRow, newKind: string) {
+    try {
+      await saveRepoKind(repo.full_name, newKind);
+    } catch (error) {
+      showToast(String(error), "error");
+      return;
+    }
+    setSelected({ ...repo, kind: newKind });
+    await queryClient.invalidateQueries({ queryKey: ["github"] });
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 pt-20 pb-6 md:pt-6">
@@ -204,7 +247,12 @@ export default function GithubRank({ lan }: { lan: string }) {
           <p className="py-6 text-center text-sm">{t("github_empty")}</p>
         )}
       </div>
-      <RepoModal repo={selected} onClose={() => setSelected(null)} />
+      <RepoModal
+        repo={selected}
+        kinds={kinds}
+        onKindChange={changeRepoKind}
+        onClose={() => setSelected(null)}
+      />
     </div>
   );
 }
