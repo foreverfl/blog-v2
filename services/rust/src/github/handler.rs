@@ -22,8 +22,8 @@ pub fn router() -> Router<AppState> {
 
 // GET /github/kinds
 //
-// Response: 200 { kinds: [{ name, count }] } counting classified repos per kind, most first;
-// kinds is empty before anything is classified.
+// Response: 200 { kinds: [{ name, description, count }] } for every github_kinds row, most repos first;
+// a kind with no repo has count 0.
 async fn list_kinds(State(state): State<AppState>) -> Result<Json<KindsResponse>, ApiError> {
     let kinds = store::count_kinds(&state.db).await?;
     Ok(Json(KindsResponse { kinds }))

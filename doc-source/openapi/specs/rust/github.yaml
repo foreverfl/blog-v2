@@ -171,12 +171,14 @@ paths:
     get:
       tags: [GitHub]
       operationId: listKinds
-      summary: Count classified repos per kind
-      description: Counts the rows of collector.github_repo_kinds by kind, most first.
+      summary: List every kind with its repo count
+      description: >-
+        Returns every row of collector.github_kinds with its description and how many repos
+        collector.github_repo_kinds classifies into it, most first, ties by name.
       security: []
       responses:
         '200':
-          description: The kind counts; kinds is empty before anything is classified.
+          description: Every kind; a kind with no repo comes last with count 0.
           content:
             application/json:
               schema:
@@ -192,11 +194,14 @@ components:
           type: array
           items:
             type: object
-            required: [name, count]
+            required: [name, description, count]
             properties:
               name:
                 type: string
                 example: ai-llm
+              description:
+                type: string
+                example: AI models, LLM apps, agents, machine learning
               count:
                 type: integer
                 example: 12
