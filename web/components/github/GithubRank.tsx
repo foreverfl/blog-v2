@@ -25,30 +25,30 @@ export type RepoRow = {
   prev_rank: number | null;
 };
 
-// One tab until the trending collection lands.
-const TABS = ["overall"];
+const TABS = ["overall", "trending-daily", "trending-monthly"];
 
 type LanguageCount = { name: string; count: number };
 type KindCount = { name: string; count: number };
 
 /**
- * Reads one page of the latest day's overall ranking from the rust api.
+ * Reads one page of the latest day's ranking for a tab from the rust api.
  *
+ * @param tab - "overall", "trending-daily" or "trending-monthly"
  * @param offset - rows already loaded
  * @param kind - "ai-llm", or "" for every kind
  * @param lang - "Rust", or "" for every language
  * @returns the page's repos by rank; [] past the end or when the api has no day yet (404)
  */
-async function fetchOverall(
+async function fetchRanking(
+  tab: string,
   offset: number,
   kind: string,
   lang: string,
 ): Promise<RepoRow[]> {
-  const response = await fetch(
-    `${RUST_API}${listUrl({ offset, kind, lang })}`,
-  );
+  const path = listUrl({ offset, tab, kind, lang });
+  const response = await fetch(`${RUST_API}${path}`);
   if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`GET /github/overall: ${response.status}`);
+  if (!response.ok) throw new Error(`GET ${path}: ${response.status}`);
   const body: { date: string; repos: RepoRow[] } = await response.json();
   return body.repos;
 }
@@ -115,7 +115,7 @@ export default function GithubRank({ lan }: { lan: string }) {
     isFetchingNextPage,
   } = useInfiniteQuery({
     queryKey: ["github", tab, kind, lang],
-    queryFn: ({ pageParam }) => fetchOverall(pageParam, kind, lang),
+    queryFn: ({ pageParam }) => fetchRanking(tab, pageParam, kind, lang),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) =>
       lastPage.length === 0 ? undefined : allPages.flat().length,
