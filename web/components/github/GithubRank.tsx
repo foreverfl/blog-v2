@@ -1,10 +1,12 @@
 import RepoModal from "@/components/github/RepoModal";
-import { repoKindUrl } from "@/components/github/kind-api";
+import SettingsModal from "@/components/github/SettingsModal";
+import { kindUrl, repoKindUrl } from "@/components/github/kind-api";
 import { listUrl } from "@/components/github/list-url";
 import { rankDelta } from "@/components/github/rank-delta";
 import LoadMoreSentinel from "@/components/molecules/LoadMoreSentinel";
 import { RUST_API } from "@/lib/api-base";
 import { getValidAccessToken } from "@/lib/auth/token";
+import { useAuth } from "@/lib/context/auth-context";
 import { useToast } from "@/lib/context/toast-context";
 import "@/lib/i18n";
 import { apiPut } from "@/lib/query/query";
@@ -36,7 +38,7 @@ export type RepoRow = {
 const TABS = ["overall", "trending-daily", "trending-monthly"];
 
 type LanguageCount = { name: string; count: number };
-export type KindCount = { name: string; count: number };
+export type KindCount = { name: string; description: string; count: number };
 
 /**
  * Reads one page of the latest day's ranking for a tab from the rust api.
@@ -104,6 +106,22 @@ async function saveRepoKind(fullName: string, kind: string): Promise<void> {
   );
 }
 
+/**
+ * Adds a kind or replaces its description. Needs the admin login.
+ *
+ * @param name - "game"
+ * @param description - "game engines, games, emulators"
+ * @returns resolves once the api answers 2xx; throws otherwise
+ */
+async function saveKind(name: string, description: string): Promise<void> {
+  const token = await getValidAccessToken();
+  await apiPut(
+    `${RUST_API}${kindUrl(name)}`,
+    { description },
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+}
+
 const CELL =
   "border-b border-gray-700 px-3 py-2 text-left dark:border-gray-600";
 const WIDE_ONLY_CELL = `${CELL} hidden sm:table-cell`;
@@ -123,6 +141,8 @@ export default function GithubRank({ lan }: { lan: string }) {
   const [selected, setSelected] = useState<RepoRow | null>(null);
   const [kind, setKind] = useState("");
   const [lang, setLang] = useState("");
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const { isAdmin } = useAuth();
   const { data: kinds = [] } = useQuery({
     queryKey: ["github", "kinds"],
     queryFn: fetchKinds,
@@ -163,6 +183,27 @@ export default function GithubRank({ lan }: { lan: string }) {
     }
     setSelected({ ...repo, kind: newKind });
     await queryClient.invalidateQueries({ queryKey: ["github"] });
+  }
+
+  /**
+   * Saves a kind from the settings modal, then reloads the kind list.
+   *
+   * @param name - "game"
+   * @param description - "game engines, games, emulators"
+   * @returns true once saved; false after showing the error as a toast
+   */
+  async function saveKindFromSettings(
+    name: string,
+    description: string,
+  ): Promise<boolean> {
+    try {
+      await saveKind(name, description);
+    } catch (error) {
+      showToast(String(error), "error");
+      return false;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["github", "kinds"] });
+    return true;
   }
 
   return (
@@ -210,6 +251,16 @@ export default function GithubRank({ lan }: { lan: string }) {
             </option>
           ))}
         </select>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => setIsSettingsOpen(true)}
+            aria-label={t("github_settings")}
+            className="rounded-md border border-gray-400 px-2 py-1 dark:border-gray-600"
+          >
+            ⚙
+          </button>
+        )}
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -252,6 +303,12 @@ export default function GithubRank({ lan }: { lan: string }) {
         kinds={kinds}
         onKindChange={changeRepoKind}
         onClose={() => setSelected(null)}
+      />
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        kinds={kinds}
+        onSaveKind={saveKindFromSettings}
+        onClose={() => setIsSettingsOpen(false)}
       />
     </div>
   );

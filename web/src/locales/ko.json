@@ -66,5 +66,11 @@
   "github_field_created_at": "생성일",
   "github_field_kind": "카테고리",
   "github_field_topics": "토픽",
-  "github_field_stars_today": "오늘 스타"
+  "github_field_stars_today": "오늘 스타",
+  "github_settings": "설정",
+  "github_settings_kinds": "분류",
+  "github_kind_name": "이름",
+  "github_kind_description": "설명",
+  "github_kind_save": "저장",
+  "github_kind_add": "추가"
 }
