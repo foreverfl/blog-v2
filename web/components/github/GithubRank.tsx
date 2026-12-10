@@ -123,26 +123,28 @@ export default function GithubRank({ lan }: { lan: string }) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pt-20 pb-6 md:pt-6">
-      <div className="mb-4 flex gap-2 text-sm">
-        {TABS.map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={
-              key === tab
-                ? "rounded-md bg-gray-700 px-3 py-1 text-white dark:bg-slate-50 dark:text-black"
-                : "rounded-md border border-gray-400 px-3 py-1 dark:border-gray-600"
-            }
-          >
-            {key}
-          </button>
-        ))}
+      <div className="mb-4 flex flex-wrap gap-2 text-sm">
+        <div className="flex w-full gap-2 sm:w-auto">
+          {TABS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={
+                key === tab
+                  ? "rounded-md bg-gray-700 px-3 py-1 text-white dark:bg-slate-50 dark:text-black"
+                  : "rounded-md border border-gray-400 px-3 py-1 dark:border-gray-600"
+              }
+            >
+              {key}
+            </button>
+          ))}
+        </div>
         <select
           value={kind}
           onChange={(event) => setKind(event.target.value)}
           aria-label={t("github_col_kind")}
-          className="ml-auto rounded-md border border-gray-400 bg-transparent px-2 py-1 dark:border-gray-600"
+          className="min-w-0 flex-1 rounded-md sm:ml-auto sm:flex-none border border-gray-400 bg-transparent px-2 py-1 dark:border-gray-600"
         >
           <option value="">{t("github_kind_all")}</option>
           {kinds.map((kindCount) => (
@@ -155,7 +157,7 @@ export default function GithubRank({ lan }: { lan: string }) {
           value={lang}
           onChange={(event) => setLang(event.target.value)}
           aria-label={t("github_col_language")}
-          className="rounded-md border border-gray-400 bg-transparent px-2 py-1 dark:border-gray-600"
+          className="min-w-0 flex-1 rounded-md sm:flex-none border border-gray-400 bg-transparent px-2 py-1 dark:border-gray-600"
         >
           <option value="">{t("github_lang_all")}</option>
           {languages.map((language) => (
