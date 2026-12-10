@@ -68,15 +68,17 @@ pub async fn count_languages(pool: &PgPool) -> Result<Vec<DatedLanguageCount>, s
     .await
 }
 
-/// Counts classified repos per kind, most first; empty when nothing is classified yet.
+/// Lists every github_kinds row with how many repos are classified into it, most first then by name;
+/// a kind with no repo comes with count 0.
 #[tracing::instrument(name = "github.count_kinds", skip(pool))]
 pub async fn count_kinds(pool: &PgPool) -> Result<Vec<KindCount>, sqlx::Error> {
     sqlx::query_as::<_, KindCount>(
         r#"
-        SELECT kind AS name, count(*) AS count
-        FROM collector.github_repo_kinds
-        GROUP BY kind
-        ORDER BY count(*) DESC, kind
+        SELECT k.name, k.description, count(r.full_name) AS count
+        FROM collector.github_kinds k
+        LEFT JOIN collector.github_repo_kinds r ON r.kind = k.name
+        GROUP BY k.name, k.description
+        ORDER BY count DESC, k.name
         "#,
     )
     .fetch_all(pool)

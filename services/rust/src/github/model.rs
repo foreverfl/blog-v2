@@ -72,10 +72,11 @@ pub struct LanguagesResponse {
     pub languages: Vec<LanguageCount>,
 }
 
-/// How many classified repos carry one kind.
+/// One github_kinds row and how many classified repos carry it.
 #[derive(Debug, Serialize, sqlx::FromRow)]
 pub struct KindCount {
     pub name: String,
+    pub description: String,
     pub count: i64,
 }
 
