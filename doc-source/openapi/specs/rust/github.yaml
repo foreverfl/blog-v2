@@ -6,7 +6,7 @@ info:
     Daily GitHub repo rankings written by the collector CLI into
     collector.github_repo_snapshots, each repo joined to its AI-picked kind
     and top languages from collector.github_repo_kinds and its ko/ja
-    description translations from collector.github_repo_descriptions. Reading is public.
+    description translations from collector.github_repo_descriptions. Reading is public; writing a kind needs API_SECRET or an admin JWT.
   x-api-id: github
 
 servers:
@@ -184,8 +184,81 @@ paths:
               schema:
                 $ref: '#/components/schemas/KindCounts'
 
+  /github/kinds/{name}:
+    put:
+      tags: [GitHub]
+      operationId: saveKind
+      summary: Add a kind or change its description
+      description: >-
+        Inserts the kind into collector.github_kinds; when the name already exists, only its
+        description is replaced.
+      security:
+        - bearerAuth: []
+        - apiSecret: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Lowercase letters, digits and '-' only.
+          schema:
+            type: string
+            pattern: '^[a-z0-9-]+$'
+          example: game
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [description]
+              properties:
+                description:
+                  type: string
+                  description: Must not be blank; surrounding spaces are trimmed.
+                  example: game engines, games, emulators
+      responses:
+        '200':
+          description: The saved kind.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Kind'
+        '400':
+          description: name has a character other than lowercase letters, digits and '-', or description is blank.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid API_SECRET / admin JWT.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Admin user access token issued by the auth service.
+    apiSecret:
+      type: http
+      scheme: bearer
+      description: Shared API_SECRET used by trusted internal callers.
+
   schemas:
+    Kind:
+      type: object
+      required: [name, description]
+      properties:
+        name:
+          type: string
+          example: game
+        description:
+          type: string
+          example: game engines, games, emulators
     KindCounts:
       type: object
       required: [kinds]
