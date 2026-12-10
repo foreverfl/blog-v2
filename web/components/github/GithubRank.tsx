@@ -82,6 +82,7 @@ async function fetchKinds(): Promise<KindCount[]> {
 
 const CELL =
   "border-b border-gray-700 px-3 py-2 text-left dark:border-gray-600";
+const WIDE_ONLY_CELL = `${CELL} hidden sm:table-cell`;
 
 /**
  * Today's GitHub ranking: one tab per category, a one-line row per repo, 100 more rows each time the table end scrolls into view.
@@ -175,8 +176,8 @@ export default function GithubRank({ lan }: { lan: string }) {
               <th className={CELL}>{t("github_col_delta")}</th>
               <th className={CELL}>{t("github_col_name")}</th>
               <th className={CELL}>{t("github_col_stars")}</th>
-              <th className={CELL}>{t("github_col_language")}</th>
-              <th className={CELL}>{t("github_col_kind")}</th>
+              <th className={WIDE_ONLY_CELL}>{t("github_col_language")}</th>
+              <th className={WIDE_ONLY_CELL}>{t("github_col_kind")}</th>
             </tr>
           </thead>
           <tbody>
@@ -188,10 +189,10 @@ export default function GithubRank({ lan }: { lan: string }) {
               >
                 <td className={CELL}>{repo.rank}</td>
                 <td className={CELL}>{rankDelta(repo.prev_rank, repo.rank)}</td>
-                <td className={CELL}>{repo.full_name}</td>
+                <td className={`${CELL} break-all`}>{repo.full_name}</td>
                 <td className={CELL}>{repo.stars.toLocaleString("en-US")}</td>
-                <td className={CELL}>{repo.language ?? "—"}</td>
-                <td className={CELL}>{repo.kind ?? "—"}</td>
+                <td className={WIDE_ONLY_CELL}>{repo.language ?? "—"}</td>
+                <td className={WIDE_ONLY_CELL}>{repo.kind ?? "—"}</td>
               </tr>
             ))}
           </tbody>
