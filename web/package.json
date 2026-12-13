@@ -16,6 +16,8 @@
     "build": "npm run build:specs && astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
     "lint": "eslint .",
     "convert-webp": "tsx ./test/convert-to-webp.ts",
     "test": "vitest run --passWithNoTests --exclude 'e2e/**'"
@@ -55,6 +57,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.0",
+    "@storybook/react-vite": "^11.0.5",
     "@types/d3": "^7.4.3",
     "@types/node": "^26",
     "@types/react": "^19",
@@ -66,6 +69,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.9.10",
+    "storybook": "^11.0.5",
     "tailwindcss": "^4.3.1",
     "tsx": "^4.23.15",
     "typescript": "^6",
