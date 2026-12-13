@@ -1,3 +1,2 @@
 go/hackernews
-rust/assets
 rust/recipe
