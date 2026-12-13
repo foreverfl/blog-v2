@@ -12,6 +12,15 @@ GET    /diet/profile                             Get my body profile <https://mo
 PUT    /diet/profile                             Save my body profile <https://mogumogu.dev/api-docs#tag/diet/PUT/diet/profile>
 GET    /diet/profile/stats                       Get my BMI and how far my goal weight is <https://mogumogu.dev/api-docs#tag/diet/GET/diet/profile/stats>
 
+### github
+
+GET    /github/kinds                             List every kind with its repo count <https://mogumogu.dev/api-docs#tag/github/GET/github/kinds>
+PUT    /github/kinds/{name}                      Save a kind and its description <https://mogumogu.dev/api-docs#tag/github/PUT/github/kinds/{name}>
+GET    /github/languages                         Count the latest overall repos per language <https://mogumogu.dev/api-docs#tag/github/GET/github/languages>
+GET    /github/overall                           List a day's overall ranking of repos <https://mogumogu.dev/api-docs#tag/github/GET/github/overall>
+PUT    /github/repos/{owner}/{repo}/kind         Set a repo's kind by hand <https://mogumogu.dev/api-docs#tag/github/PUT/github/repos/{owner}/{repo}/kind>
+GET    /github/trending                          List a day's trending repos <https://mogumogu.dev/api-docs#tag/github/GET/github/trending>
+
 ### import
 
 GET    /import/jobs/{id}                         Get the status of an import job <https://mogumogu.dev/api-docs#tag/import/GET/import/jobs/{id}>
