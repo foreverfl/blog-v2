@@ -29,6 +29,10 @@ POST   /refresh                                  Get a new access token with the
 
 ## go
 
+### health
+
+GET    /health                                   Check that the server is up <https://mogumogu.dev/api-docs#tag/health/GET/health>
+
 ### ur
 
 GET    /ur/listings                              List vacant UR rooms in Tokyo and Kanagawa that pass the filter <https://mogumogu.dev/api-docs#tag/ur/GET/ur/listings>
