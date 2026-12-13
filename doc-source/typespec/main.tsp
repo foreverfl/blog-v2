@@ -1,5 +1,6 @@
 import "@typespec/http";
 import "./rust/bug-reports.tsp";
+import "./rust/import.tsp";
 import "./rust/likes.tsp";
 
 using Http;
