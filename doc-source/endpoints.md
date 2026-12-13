@@ -99,3 +99,15 @@ POST   /likes/{classification}/{category}/{slug}                       Like a po
 GET    /places                                                         List every place on the map <https://mogumogu.dev/api-docs#tag/places/GET/places>
 GET    /places/mine                                                    List my visit records <https://mogumogu.dev/api-docs#tag/places/GET/places/mine>
 PUT    /places/{id}/mine                                               Save my visit record for a place <https://mogumogu.dev/api-docs#tag/places/PUT/places/{id}/mine>
+
+### posts
+
+POST   /posts                                                          Create a post with its contents <https://mogumogu.dev/api-docs#tag/posts/POST/posts>
+PUT    /posts/mark-indexed                                             Mark posts as indexed for search <https://mogumogu.dev/api-docs#tag/posts/PUT/posts/mark-indexed>
+GET    /posts/recent                                                   List the newest posts, trends excluded <https://mogumogu.dev/api-docs#tag/posts/GET/posts/recent>
+GET    /posts/unindexed                                                List the posts not yet indexed for search <https://mogumogu.dev/api-docs#tag/posts/GET/posts/unindexed>
+GET    /posts/{classification}                                         List the posts of a classification <https://mogumogu.dev/api-docs#tag/posts/GET/posts/{classification}>
+GET    /posts/{classification}/{category}                              List the posts of a category <https://mogumogu.dev/api-docs#tag/posts/GET/posts/{classification}/{category}>
+DELETE /posts/{classification}/{category}/{slug}                       Delete a post <https://mogumogu.dev/api-docs#tag/posts/DELETE/posts/{classification}/{category}/{slug}>
+GET    /posts/{classification}/{category}/{slug}                       Get one post with its contents and assets <https://mogumogu.dev/api-docs#tag/posts/GET/posts/{classification}/{category}/{slug}>
+PUT    /posts/{classification}/{category}/{slug}                       Update a post and its contents <https://mogumogu.dev/api-docs#tag/posts/PUT/posts/{classification}/{category}/{slug}>
