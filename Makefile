@@ -96,8 +96,8 @@ prod-down:
 ## specs: Compile the TypeSpec files into OpenAPI yaml, list the endpoints in doc-source/endpoints.md, and copy the yaml to the /api-docs page
 .PHONY: specs
 specs:
-	cd web && npm run build:specs
-	cd services/go-cli && go run . endpoints-list https://mogumogu.dev/api-docs ../../doc-source/endpoints.md ../../doc-source/typespec/tsp-output/@typespec/openapi3/*.json
+	cd web && npm run build:specs && npm run build-storybook
+	cd services/go-cli && go run . endpoints-list https://mogumogu.dev/api-docs https://mogumogu.dev/storybook ../../web/storybook-static/index.json ../../doc-source/endpoints.md ../../doc-source/typespec/tsp-output/@typespec/openapi3/*.json
 
 ## specs-check: Fail when a hurl file's endpoint is missing from doc-source/endpoints.md (groups in doc-source/typespec/pending.txt are skipped)
 .PHONY: specs-check

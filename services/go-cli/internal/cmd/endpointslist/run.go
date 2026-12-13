@@ -26,13 +26,22 @@ type endpoint struct {
 }
 
 // Run writes the endpoints of the OpenAPI json files to the markdown file, under one heading per server and per tag,
-// each line ending in its address on the docs page.
-// args: <docs url> <out.md> <openapi.json>...
+// each line ending in its address on the docs page, then in the address of a story that calls it when there is one.
+// args: <docs url> <storybook url> <storybook index.json> <out.md> <openapi.json>...
 func Run(args []string) error {
-	if len(args) < 3 {
-		return fmt.Errorf("usage: endpoints-list <docs url> <out.md> <openapi.json>...")
+	if len(args) < 5 {
+		return fmt.Errorf("usage: endpoints-list <docs url> <storybook url> <storybook index.json> <out.md> <openapi.json>...")
 	}
-	docsURL, outPath, specPaths := args[0], args[1], args[2:]
+	docsURL, storybookURL, indexPath, outPath, specPaths := args[0], args[1], args[2], args[3], args[4:]
+
+	indexJSON, err := os.ReadFile(indexPath)
+	if err != nil {
+		return err
+	}
+	storyIDs, err := storyIDsByEndpoint(indexJSON)
+	if err != nil {
+		return fmt.Errorf("%s: %w", indexPath, err)
+	}
 
 	var endpoints []endpoint
 	for _, specPath := range specPaths {
@@ -46,7 +55,7 @@ func Run(args []string) error {
 		}
 		endpoints = append(endpoints, specEndpoints...)
 	}
-	lines := append([]string{generatedNote}, renderEndpoints(endpoints, docsURL)...)
+	lines := append([]string{generatedNote}, renderEndpoints(endpoints, docsURL, storybookURL, storyIDs)...)
 	return os.WriteFile(outPath, []byte(strings.Join(lines, "\n")+"\n"), 0o644)
 }
 
@@ -84,8 +93,8 @@ func listEndpoints(server string, specJSON []byte) ([]endpoint, error) {
 
 // renderEndpoints sorts the endpoints by server, tag, path and method, and returns them as lines
 // under "## <server>" and "### <tag>" headings, with the method and path columns padded to one width
-// and the endpoint's address on the docs page at the end.
-func renderEndpoints(endpoints []endpoint, docsURL string) []string {
+// and the endpoint's address on the docs page at the end, followed by its story's address when storyIDs has one.
+func renderEndpoints(endpoints []endpoint, docsURL, storybookURL string, storyIDs map[string]string) []string {
 	slices.SortFunc(endpoints, func(left, right endpoint) int {
 		return cmp.Or(
 			cmp.Compare(left.server, right.server),
@@ -114,7 +123,12 @@ func renderEndpoints(endpoints []endpoint, docsURL string) []string {
 		// Scalar's anchor for one operation: tag "likes", "POST", "/likes" → "#tag/likes/POST/likes"
 		docsLink := fmt.Sprintf("%s#tag/%s/%s%s", docsURL, listed.tag, listed.method, listed.path)
 		// widths 6 and 12: "POST", "/likes", "Like a post" → "POST   /likes       Like a post <https://…#tag/likes/POST/likes>"
-		lines = append(lines, fmt.Sprintf("%-*s %-*s %s <%s>", methodWidth, listed.method, pathWidth, listed.path, listed.summary, docsLink))
+		line := fmt.Sprintf("%-*s %-*s %s <%s>", methodWidth, listed.method, pathWidth, listed.path, listed.summary, docsLink)
+		// key as the story tags it: "rust GET /likes/{slug}"
+		if storyID, found := storyIDs[listed.server+" "+listed.method+" "+listed.path]; found {
+			line += fmt.Sprintf(" <%s/?path=/story/%s>", storybookURL, storyID)
+		}
+		lines = append(lines, line)
 		previous = listed
 	}
 	return lines

@@ -40,8 +40,20 @@ func TestRenderEndpointsGroupsByTagAndPadsColumns(t *testing.T) {
 		"DELETE /likes       Unlike a post <https://mogumogu.dev/api-docs#tag/likes/DELETE/likes>",
 		"POST   /likes       Like a post <https://mogumogu.dev/api-docs#tag/likes/POST/likes>",
 	}
-	if lines := renderEndpoints(endpoints, "https://mogumogu.dev/api-docs"); !slices.Equal(lines, want) {
+	if lines := renderEndpoints(endpoints, "https://mogumogu.dev/api-docs", "", nil); !slices.Equal(lines, want) {
 		t.Fatalf("got %q", lines)
+	}
+}
+
+func TestRenderEndpointsEndsALineWithItsStory(t *testing.T) {
+	endpoints, _ := listEndpoints("rust", []byte(oneSpec()))
+	storyIDs := map[string]string{
+		"rust POST /likes": "molecules-good--liked",
+	}
+	lines := renderEndpoints(endpoints, "https://mogumogu.dev/api-docs", "https://mogumogu.dev/storybook", storyIDs)
+	want := "POST   /likes       Like a post <https://mogumogu.dev/api-docs#tag/likes/POST/likes> <https://mogumogu.dev/storybook/?path=/story/molecules-good--liked>"
+	if lines[len(lines)-1] != want {
+		t.Fatalf("got %q", lines[len(lines)-1])
 	}
 }
 
@@ -71,7 +83,7 @@ func TestRenderEndpointsSeparatesTheSamePathOnTwoServers(t *testing.T) {
 		"",
 		"GET /health Check health <https://mogumogu.dev/api-docs#tag/health/GET/health>",
 	}
-	if lines := renderEndpoints(append(rustEndpoints, goEndpoints...), "https://mogumogu.dev/api-docs"); !slices.Equal(lines, want) {
+	if lines := renderEndpoints(append(rustEndpoints, goEndpoints...), "https://mogumogu.dev/api-docs", "", nil); !slices.Equal(lines, want) {
 		t.Fatalf("got %q", lines)
 	}
 }
