@@ -16,3 +16,9 @@ POST   /import/json                              Start importing Hacker News ite
 DELETE /likes/{classification}/{category}/{slug} Unlike a post <https://mogumogu.dev/api-docs#tag/likes/DELETE/likes/{classification}/{category}/{slug}>
 GET    /likes/{classification}/{category}/{slug} Get the like count of a post <https://mogumogu.dev/api-docs#tag/likes/GET/likes/{classification}/{category}/{slug}>
 POST   /likes/{classification}/{category}/{slug} Like a post <https://mogumogu.dev/api-docs#tag/likes/POST/likes/{classification}/{category}/{slug}>
+
+### places
+
+GET    /places                                   List every place on the map <https://mogumogu.dev/api-docs#tag/places/GET/places>
+GET    /places/mine                              List my visit records <https://mogumogu.dev/api-docs#tag/places/GET/places/mine>
+PUT    /places/{id}/mine                         Save my visit record for a place <https://mogumogu.dev/api-docs#tag/places/PUT/places/{id}/mine>
