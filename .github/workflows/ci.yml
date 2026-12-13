@@ -169,11 +169,16 @@ jobs:
         with:
           node-version-file: web/.nvmrc
           cache: npm
-          cache-dependency-path: doc-source/typespec/package-lock.json
+          cache-dependency-path: |
+            doc-source/typespec/package-lock.json
+            web/package-lock.json
       - uses: actions/setup-go@v7
         with:
           go-version-file: services/go-cli/go.mod
           cache-dependency-path: services/go-cli/go.sum
+      # make specs runs web's build:specs, which needs openapi-typescript from web/node_modules.
+      - run: npm ci
+        working-directory: web
       - run: make specs
       # A .tsp change without a fresh `make specs` leaves endpoints.md behind the spec.
       - run: git diff --exit-code doc-source/endpoints.md
