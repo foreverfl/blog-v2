@@ -1,5 +1,6 @@
 import "@typespec/http";
 import "./auth/auth.tsp";
+import "./go/health.tsp";
 import "./go/ur.tsp";
 import "./rust/bug-reports.tsp";
 import "./rust/diet.tsp";

@@ -1,5 +1,4 @@
 go/hackernews
-go/health
 rust/anime
 rust/assets
 rust/comments
