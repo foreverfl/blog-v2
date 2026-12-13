@@ -22,6 +22,12 @@ function answerLikeStatus(likeStatus: LikeStatus): () => void {
 
 const meta = {
   component: Good,
+  // endpoints-list reads these from index.json to link each endpoint to this story.
+  tags: [
+    "endpoint:rust GET /likes/{classification}/{category}/{slug}",
+    "endpoint:rust POST /likes/{classification}/{category}/{slug}",
+    "endpoint:rust DELETE /likes/{classification}/{category}/{slug}",
+  ],
   beforeEach: () => {
     // Good reads the post from the address; Storybook's own is /iframe.html, which has no slug.
     mocked(useClientPathname).mockReturnValue(
