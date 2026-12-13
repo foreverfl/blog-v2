@@ -1,6 +1,6 @@
 "use client";
 
-import { RUST_API } from "@/lib/api-base";
+import { rustApi } from "@/lib/api/client";
 import { getValidAccessToken } from "@/lib/auth/token";
 import { useAuth, useUserScopedState } from "@/lib/context/auth-context";
 import { useLoginModal } from "@/lib/context/login-modal-context";
@@ -29,14 +29,14 @@ const Good = () => {
     const token = await getValidAccessToken();
     if (!token) return false;
     try {
-      const res = await fetch(
-        `${RUST_API}/likes/${classification}/${category}/${slug}`,
+      const { response } = await rustApi.POST(
+        "/likes/{classification}/{category}/{slug}",
         {
-          method: "POST",
+          params: { path: { classification, category, slug } },
           headers: { Authorization: `Bearer ${token}` },
         },
       );
-      return res.ok;
+      return response.ok;
     } catch (error) {
       console.error("Error adding like:", error);
       return false;
@@ -47,14 +47,14 @@ const Good = () => {
     const token = await getValidAccessToken();
     if (!token) return false;
     try {
-      const res = await fetch(
-        `${RUST_API}/likes/${classification}/${category}/${slug}`,
+      const { response } = await rustApi.DELETE(
+        "/likes/{classification}/{category}/{slug}",
         {
-          method: "DELETE",
+          params: { path: { classification, category, slug } },
           headers: { Authorization: `Bearer ${token}` },
         },
       );
-      return res.ok;
+      return response.ok;
     } catch (error) {
       console.error("Error removing like:", error);
       return false;
@@ -97,18 +97,16 @@ const Good = () => {
         // Bearer is only needed for the caller-specific `liked` flag; the count
         // is public, so an anonymous read still returns it.
         const token = userEmail ? await getValidAccessToken() : null;
-        const res = await fetch(
-          `${RUST_API}/likes/${classification}/${category}/${slug}`,
-          token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
+        const { data } = await rustApi.GET(
+          "/likes/{classification}/{category}/{slug}",
+          {
+            params: { path: { classification, category, slug } },
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          },
         );
-        const data = await res.json();
-        if (cancelled) return;
-        if (data && data.like_count !== undefined) {
-          setLikeCount(data.like_count);
-        }
-        if (data && data.liked !== undefined) {
-          setHeartState(data.liked ? "after" : "before");
-        }
+        if (cancelled || !data) return;
+        setLikeCount(data.like_count);
+        setHeartState(data.liked ? "after" : "before");
       } catch (error) {
         console.error("Error fetching like count:", error);
       }
