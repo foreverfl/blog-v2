@@ -1,6 +1,8 @@
 import { rustApi } from "@/lib/api/client";
 import type { paths } from "@/lib/api/schema/rust";
+import { useClientPathname } from "@/lib/hooks/useClientPathname";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { mocked } from "storybook/test";
 import Good from "./Good";
 
 type LikeStatus =
@@ -22,9 +24,7 @@ const meta = {
   component: Good,
   beforeEach: () => {
     // Good reads the post from the address; Storybook's own is /iframe.html, which has no slug.
-    window.history.replaceState(
-      null,
-      "",
+    mocked(useClientPathname).mockReturnValue(
       "/ko/miscellaneous/my-thoughts/001-next-mdx-remote",
     );
   },
