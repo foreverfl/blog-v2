@@ -91,6 +91,13 @@ prod-up:
 prod-down:
 	set -a && . $(COMPOSE_DIR)/.env.prod && set +a && docker-compose -f $(COMPOSE_DIR)/compose.prod.yml down
 
+# ── Specs ───────────────────────────────────────────────────────────────────
+
+## specs: Compile the TypeSpec files into OpenAPI yaml under doc-source/typespec/tsp-output/
+.PHONY: specs
+specs:
+	cd doc-source/typespec && (test -d node_modules || npm ci --silent) && npx tsp compile .
+
 # ── Test ────────────────────────────────────────────────────────────────────
 
 ## test: Run the tests of every service under services/
