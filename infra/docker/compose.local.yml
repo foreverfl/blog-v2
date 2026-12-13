@@ -144,13 +144,14 @@ services:
         condition: service_started
     command: bash -c "cabal update && cabal install ghcid --overwrite-policy=always && ghcid --command='cabal repl' --run=Main.main --restart=blog-haskell-api.cabal"
 
-  # Web (Astro dev server); astro reads web/.env.local by itself
+  # Web (Astro dev server, plus Storybook on 6006); astro reads web/.env.local by itself
   web:
     image: node:24.22.2
     container_name: ${STACK_PREFIX:-blog}-web
     working_dir: /app
     ports:
       - "${WEB_PORT:-3000}:3000"
+      - "${STORYBOOK_PORT:-6006}:6006"
     environment:
       # Container name, not service name: instance stacks share blog-local, where "rust-api" matches both
       API_RUST_INTERNAL_URL: http://${STACK_PREFIX:-blog}-rust-api:3002
@@ -163,7 +164,7 @@ services:
     depends_on:
       - auth-api
       - rust-api
-    command: bash -c "npm ci && npm run dev -- --host"
+    command: bash -c "npm ci && (npm run storybook -- --ci --host 0.0.0.0 &) && npm run dev -- --host"
 
   # Log viewer
   dozzle:
