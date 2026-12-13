@@ -51,6 +51,16 @@ POST   /anime/clips/{id}/playback-event                                Log what 
 POST   /anime/clips/{id}/thumbnail                                     Upload a clip's webp thumbnail <https://mogumogu.dev/api-docs#tag/anime/POST/anime/clips/{id}/thumbnail>
 POST   /anime/clips/{id}/view                                          Count one view of a clip <https://mogumogu.dev/api-docs#tag/anime/POST/anime/clips/{id}/view>
 
+### assets
+
+GET    /assets                                                         List assets page by page, optionally in one bucket <https://mogumogu.dev/api-docs#tag/assets/GET/assets>
+POST   /assets                                                         Upload files to a bucket, reusing an asset with the same SHA-256 <https://mogumogu.dev/api-docs#tag/assets/POST/assets>
+GET    /assets/buckets                                                 List the buckets this environment can use <https://mogumogu.dev/api-docs#tag/assets/GET/assets/buckets>
+POST   /assets/sync                                                    Make the asset rows match the objects in a bucket <https://mogumogu.dev/api-docs#tag/assets/POST/assets/sync>
+DELETE /assets/{id}                                                    Delete an asset and its stored object <https://mogumogu.dev/api-docs#tag/assets/DELETE/assets/{id}>
+GET    /assets/{id}                                                    Get one asset <https://mogumogu.dev/api-docs#tag/assets/GET/assets/{id}>
+PATCH  /assets/{id}                                                    Rename an asset or change its status <https://mogumogu.dev/api-docs#tag/assets/PATCH/assets/{id}>
+
 ### bug-reports
 
 POST   /bug-reports                                                    Submit a bug report <https://mogumogu.dev/api-docs#tag/bug-reports/POST/bug-reports>
