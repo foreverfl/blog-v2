@@ -27,6 +27,12 @@ GET    /me                                       Get the signed-in user <https:/
 
 POST   /refresh                                  Get a new access token with the refresh token cookie <https://mogumogu.dev/api-docs#tag/refresh/POST/refresh>
 
+## go
+
+### ur
+
+GET    /ur/listings                              List vacant UR rooms in Tokyo and Kanagawa that pass the filter <https://mogumogu.dev/api-docs#tag/ur/GET/ur/listings>
+
 ## rust
 
 ### bug-reports

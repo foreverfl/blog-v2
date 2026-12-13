@@ -1,5 +1,6 @@
 import "@typespec/http";
 import "./auth/auth.tsp";
+import "./go/ur.tsp";
 import "./rust/bug-reports.tsp";
 import "./rust/diet.tsp";
 import "./rust/github.tsp";
@@ -15,6 +16,11 @@ using Http;
 @server("http://localhost:3001", "Local")
 @server("https://api.mogumogu.dev/auth", "Production")
 namespace Auth {}
+
+@service(#{ title: "Go API" })
+@server("http://localhost:3003", "Local")
+@server("https://api.mogumogu.dev/go", "Production")
+namespace Go {}
 
 @service(#{ title: "Rust API" })
 // Decorators apply bottom-up, so the last @server is listed first in the yaml.
