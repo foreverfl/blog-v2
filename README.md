@@ -23,8 +23,6 @@ A polyglot monorepo for my personal blog platform. Migrating from [Next.js blog]
 │   ├── rust/                # Rust API (Axum)
 │   ├── go/                  # Go worker/cron/queue
 │   └── haskell/             # Haskell experimental service
-├── doc-source/
-│   └── openapi/specs/       # OpenAPI specs (one standalone doc per domain)
 ├── infra/
 │   ├── db/migrations/       # Flyway SQL migrations (V0001, V0002, …)
 │   ├── docker/              # Docker Compose files
@@ -47,23 +45,9 @@ A polyglot monorepo for my personal blog platform. Migrating from [Next.js blog]
 # Contract tools
 brew install bufbuild/buf/buf # Proto lint/generate
 brew install grpcurl          # gRPC debugging
-pipx install schemathesis     # Contract-based API testing
 ```
 
 ## Contract Workflow
-
-### OpenAPI
-
-Specs live under `doc-source/openapi/specs/<service>/`, one standalone OpenAPI
-3.1 document per backend domain (e.g. `auth/auth.yaml`, `rust/posts.yaml`,
-`go/hackernews.yaml`). The blog-doc docs site reads these specs and merges them
-into a single Scalar reference at its build time, so this repo carries no
-bundling toolchain.
-
-```bash
-# Contract tests against a running service
-schemathesis run doc-source/openapi/specs/auth/auth.yaml --base-url http://localhost:3001
-```
 
 ### gRPC (Protocol Buffers)
 
