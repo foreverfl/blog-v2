@@ -97,7 +97,7 @@ prod-down:
 .PHONY: specs
 specs:
 	cd web && npm run build:specs
-	cd services/go-cli && go run . endpoints-list ../../doc-source/endpoints.md ../../doc-source/typespec/tsp-output/@typespec/openapi3/*.json
+	cd services/go-cli && go run . endpoints-list https://mogumogu.dev/api-docs ../../doc-source/endpoints.md ../../doc-source/typespec/tsp-output/@typespec/openapi3/*.json
 
 ## specs-check: Fail when a hurl file's endpoint is missing from doc-source/endpoints.md (groups in doc-source/typespec/pending.txt are skipped)
 .PHONY: specs-check

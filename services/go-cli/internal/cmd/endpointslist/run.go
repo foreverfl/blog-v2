@@ -25,13 +25,14 @@ type endpoint struct {
 	summary string
 }
 
-// Run writes the endpoints of the OpenAPI json files to the markdown file, under one heading per server and per tag.
-// args: <out.md> <openapi.json>...
+// Run writes the endpoints of the OpenAPI json files to the markdown file, under one heading per server and per tag,
+// each line ending in its address on the docs page.
+// args: <docs url> <out.md> <openapi.json>...
 func Run(args []string) error {
-	if len(args) < 2 {
-		return fmt.Errorf("usage: endpoints-list <out.md> <openapi.json>...")
+	if len(args) < 3 {
+		return fmt.Errorf("usage: endpoints-list <docs url> <out.md> <openapi.json>...")
 	}
-	outPath, specPaths := args[0], args[1:]
+	docsURL, outPath, specPaths := args[0], args[1], args[2:]
 
 	var endpoints []endpoint
 	for _, specPath := range specPaths {
@@ -45,7 +46,7 @@ func Run(args []string) error {
 		}
 		endpoints = append(endpoints, specEndpoints...)
 	}
-	lines := append([]string{generatedNote}, renderEndpoints(endpoints)...)
+	lines := append([]string{generatedNote}, renderEndpoints(endpoints, docsURL)...)
 	return os.WriteFile(outPath, []byte(strings.Join(lines, "\n")+"\n"), 0o644)
 }
 
@@ -82,8 +83,9 @@ func listEndpoints(server string, specJSON []byte) ([]endpoint, error) {
 }
 
 // renderEndpoints sorts the endpoints by server, tag, path and method, and returns them as lines
-// under "## <server>" and "### <tag>" headings, with the method and path columns padded to one width.
-func renderEndpoints(endpoints []endpoint) []string {
+// under "## <server>" and "### <tag>" headings, with the method and path columns padded to one width
+// and the endpoint's address on the docs page at the end.
+func renderEndpoints(endpoints []endpoint, docsURL string) []string {
 	slices.SortFunc(endpoints, func(left, right endpoint) int {
 		return cmp.Or(
 			cmp.Compare(left.server, right.server),
@@ -109,8 +111,10 @@ func renderEndpoints(endpoints []endpoint) []string {
 		if isNewServer || listed.tag != previous.tag {
 			lines = append(lines, "", "### "+listed.tag, "")
 		}
-		// widths 6 and 12: "POST", "/likes", "Like a post" → "POST   /likes       Like a post"
-		lines = append(lines, fmt.Sprintf("%-*s %-*s %s", methodWidth, listed.method, pathWidth, listed.path, listed.summary))
+		// Scalar's anchor for one operation: tag "likes", "POST", "/likes" → "#tag/likes/POST/likes"
+		docsLink := fmt.Sprintf("%s#tag/%s/%s%s", docsURL, listed.tag, listed.method, listed.path)
+		// widths 6 and 12: "POST", "/likes", "Like a post" → "POST   /likes       Like a post <https://…#tag/likes/POST/likes>"
+		lines = append(lines, fmt.Sprintf("%-*s %-*s %s <%s>", methodWidth, listed.method, pathWidth, listed.path, listed.summary, docsLink))
 		previous = listed
 	}
 	return lines
