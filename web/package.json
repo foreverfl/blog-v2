@@ -13,7 +13,7 @@
     "specs:compile": "cd ../doc-source/typespec && (test -d node_modules || npm ci --silent) && npx tsp compile .",
     "specs:copy": "mkdir -p public/api-docs && cp ../doc-source/typespec/tsp-output/@typespec/openapi3/*.yaml public/api-docs/",
     "specs:types": "openapi-typescript public/api-docs/openapi.Rust.yaml -o lib/api/schema/rust.d.ts && openapi-typescript public/api-docs/openapi.Auth.yaml -o lib/api/schema/auth.d.ts",
-    "build": "npm run build:specs && astro build",
+    "build": "npm run build:specs && astro build && npm run build-storybook -- --output-dir dist/storybook",
     "preview": "astro preview",
     "check": "astro check",
     "storybook": "storybook dev -p 6006",
