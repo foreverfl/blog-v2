@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 const config: StorybookConfig = {
   stories: ["../components/**/*.stories.tsx"],
   framework: "@storybook/react-vite",
+  staticDirs: ["../public"],
   viteFinal: (viteConfig) => {
     // Same alias as tsconfig.json "@/*": ["./*"]; Storybook's vite does not read tsconfig paths.
     viteConfig.resolve ??= {};
