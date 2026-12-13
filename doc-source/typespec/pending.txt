@@ -1,6 +1,5 @@
 go/hackernews
 rust/anime
 rust/assets
-rust/comments
 rust/posts
 rust/recipe
