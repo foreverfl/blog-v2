@@ -46,6 +46,8 @@ doc-source/typespec/tsp-output/
 web/public/api-docs/*.yaml
 # types for the web client, made by make specs
 web/lib/api/schema/
+# made by npm run build-storybook
+web/storybook-static/
 
 # =============================================================================
 # services/auth (Axum - Auth)

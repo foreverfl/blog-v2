@@ -16,7 +16,8 @@
     "components/**/*",
     "lib/**/*",
     "e2e/**/*",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    ".storybook/**/*"
   ],
   "exclude": [
     "node_modules",
