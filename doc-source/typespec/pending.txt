@@ -13,6 +13,5 @@ rust/comments
 rust/diet
 rust/github
 rust/health
-rust/places
 rust/posts
 rust/recipe
