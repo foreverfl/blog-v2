@@ -93,10 +93,11 @@ prod-down:
 
 # ── Specs ───────────────────────────────────────────────────────────────────
 
-## specs: Compile the TypeSpec files into OpenAPI yaml under doc-source/typespec/tsp-output/
+## specs: Compile the TypeSpec files into OpenAPI yaml under doc-source/typespec/tsp-output/, then list the endpoints in doc-source/endpoints.md
 .PHONY: specs
 specs:
 	cd doc-source/typespec && (test -d node_modules || npm ci --silent) && npx tsp compile .
+	cd services/go-cli && go run . endpoints-list ../../doc-source/endpoints.md ../../doc-source/typespec/tsp-output/@typespec/openapi3/*.json
 
 # ── Test ────────────────────────────────────────────────────────────────────
 
