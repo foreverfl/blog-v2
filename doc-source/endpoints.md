@@ -21,6 +21,12 @@ GET    /github/overall                           List a day's overall ranking of
 PUT    /github/repos/{owner}/{repo}/kind         Set a repo's kind by hand <https://mogumogu.dev/api-docs#tag/github/PUT/github/repos/{owner}/{repo}/kind>
 GET    /github/trending                          List a day's trending repos <https://mogumogu.dev/api-docs#tag/github/GET/github/trending>
 
+### hackernews
+
+GET    /hackernews/likes                         List the Hacker News item ids I liked <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/likes>
+DELETE /hackernews/likes/{hn_id}                 Unlike a Hacker News item <https://mogumogu.dev/api-docs#tag/hackernews/DELETE/hackernews/likes/{hn_id}>
+POST   /hackernews/likes/{hn_id}                 Like a Hacker News item <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/likes/{hn_id}>
+
 ### import
 
 GET    /import/jobs/{id}                         Get the status of an import job <https://mogumogu.dev/api-docs#tag/import/GET/import/jobs/{id}>
