@@ -3,6 +3,7 @@ import "./rust/bug-reports.tsp";
 import "./rust/diet.tsp";
 import "./rust/github.tsp";
 import "./rust/hackernews.tsp";
+import "./rust/health.tsp";
 import "./rust/import.tsp";
 import "./rust/likes.tsp";
 import "./rust/places.tsp";

@@ -10,6 +10,5 @@ go/ur
 rust/anime
 rust/assets
 rust/comments
-rust/health
 rust/posts
 rust/recipe
