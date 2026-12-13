@@ -2,6 +2,7 @@ import "@typespec/http";
 import "./auth/auth.tsp";
 import "./go/health.tsp";
 import "./go/ur.tsp";
+import "./rust/anime.tsp";
 import "./rust/bug-reports.tsp";
 import "./rust/comments.tsp";
 import "./rust/diet.tsp";

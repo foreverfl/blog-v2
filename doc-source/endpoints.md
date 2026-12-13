@@ -39,6 +39,18 @@ GET    /ur/listings                                                    List vaca
 
 ## rust
 
+### anime
+
+GET    /anime/clips                                                    List clips: random unviewed feed, or liked clips newest first <https://mogumogu.dev/api-docs#tag/anime/GET/anime/clips>
+POST   /anime/clips                                                    Upload a clip video and store its row <https://mogumogu.dev/api-docs#tag/anime/POST/anime/clips>
+DELETE /anime/clips/{id}                                               Delete an unliked clip and its video <https://mogumogu.dev/api-docs#tag/anime/DELETE/anime/clips/{id}>
+PATCH  /anime/clips/{id}                                               Fill a clip's Jellyfin item or series title <https://mogumogu.dev/api-docs#tag/anime/PATCH/anime/clips/{id}>
+DELETE /anime/clips/{id}/like                                          Unlike a clip <https://mogumogu.dev/api-docs#tag/anime/DELETE/anime/clips/{id}/like>
+POST   /anime/clips/{id}/like                                          Like a clip so it is kept <https://mogumogu.dev/api-docs#tag/anime/POST/anime/clips/{id}/like>
+POST   /anime/clips/{id}/playback-event                                Log what the player saw when playback went wrong <https://mogumogu.dev/api-docs#tag/anime/POST/anime/clips/{id}/playback-event>
+POST   /anime/clips/{id}/thumbnail                                     Upload a clip's webp thumbnail <https://mogumogu.dev/api-docs#tag/anime/POST/anime/clips/{id}/thumbnail>
+POST   /anime/clips/{id}/view                                          Count one view of a clip <https://mogumogu.dev/api-docs#tag/anime/POST/anime/clips/{id}/view>
+
 ### bug-reports
 
 POST   /bug-reports                                                    Submit a bug report <https://mogumogu.dev/api-docs#tag/bug-reports/POST/bug-reports>
