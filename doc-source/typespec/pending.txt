@@ -1,9 +1,3 @@
-auth/callback
-auth/health
-auth/login
-auth/logout
-auth/me
-auth/refresh
 go/hackernews
 go/health
 go/ur
