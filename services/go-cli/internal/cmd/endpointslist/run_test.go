@@ -33,20 +33,28 @@ func TestRenderEndpointsGroupsByTagAndPadsColumns(t *testing.T) {
 		"",
 		"### bug-reports",
 		"",
-		"POST   /bug-reports Submit a bug report",
+		"POST   /bug-reports Submit a bug report <https://mogumogu.dev/api-docs#tag/bug-reports/POST/bug-reports>",
 		"",
 		"### likes",
 		"",
-		"DELETE /likes       Unlike a post",
-		"POST   /likes       Like a post",
+		"DELETE /likes       Unlike a post <https://mogumogu.dev/api-docs#tag/likes/DELETE/likes>",
+		"POST   /likes       Like a post <https://mogumogu.dev/api-docs#tag/likes/POST/likes>",
 	}
-	if lines := renderEndpoints(endpoints); !slices.Equal(lines, want) {
+	if lines := renderEndpoints(endpoints, "https://mogumogu.dev/api-docs"); !slices.Equal(lines, want) {
 		t.Fatalf("got %q", lines)
 	}
 }
 
 func TestRenderEndpointsSeparatesTheSamePathOnTwoServers(t *testing.T) {
-	healthSpec := `{"paths": {"/health": {"get": {"summary": "Check health", "tags": ["health"]}}}}`
+	healthSpec := strings.Join([]string{
+		`{`,
+		`  "paths": {`,
+		`    "/health": {`,
+		`      "get": {"summary": "Check health", "tags": ["health"]}`,
+		`    }`,
+		`  }`,
+		`}`,
+	}, "\n")
 	rustEndpoints, _ := listEndpoints("rust", []byte(healthSpec))
 	goEndpoints, _ := listEndpoints("go", []byte(healthSpec))
 	want := []string{
@@ -55,15 +63,15 @@ func TestRenderEndpointsSeparatesTheSamePathOnTwoServers(t *testing.T) {
 		"",
 		"### health",
 		"",
-		"GET /health Check health",
+		"GET /health Check health <https://mogumogu.dev/api-docs#tag/health/GET/health>",
 		"",
 		"## rust",
 		"",
 		"### health",
 		"",
-		"GET /health Check health",
+		"GET /health Check health <https://mogumogu.dev/api-docs#tag/health/GET/health>",
 	}
-	if lines := renderEndpoints(append(rustEndpoints, goEndpoints...)); !slices.Equal(lines, want) {
+	if lines := renderEndpoints(append(rustEndpoints, goEndpoints...), "https://mogumogu.dev/api-docs"); !slices.Equal(lines, want) {
 		t.Fatalf("got %q", lines)
 	}
 }
