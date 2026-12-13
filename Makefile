@@ -28,7 +28,7 @@ local-up-%: docker-ready
 	@test -f $(COMPOSE_DIR)/.env.local || { echo "$(COMPOSE_DIR)/.env.local not found — copy it from the main checkout"; exit 1; }
 	set -a && . $(COMPOSE_DIR)/.env.local && set +a && \
 		N=$$(($* + 3)) && \
-		WEB_PORT=$${N}000 AUTH_PORT=$${N}001 RUST_PORT=$${N}002 GO_PORT=$${N}003 HASKELL_PORT=$${N}004 \
+		WEB_PORT=$${N}000 STORYBOOK_PORT=$${N}006 AUTH_PORT=$${N}001 RUST_PORT=$${N}002 GO_PORT=$${N}003 HASKELL_PORT=$${N}004 \
 		STACK_PREFIX=blog-i$* FRONTEND_URL=http://localhost:$${N}000 \
 		docker-compose -p blog-i$* -f $(COMPOSE_DIR)/compose.local.yml up -d --no-deps auth-api rust-api go-api haskell-api web
 
