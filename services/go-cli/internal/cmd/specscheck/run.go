@@ -11,7 +11,7 @@ import (
 )
 
 // Run prints every endpoint that has a hurl file but no line in endpoints.md, skipping the groups in pending.txt,
-// and fails when it finds one.
+// and every pending group that already has a line, and fails when it finds either.
 // args: <hurl dir> <endpoints.md> <pending.txt>
 func Run(args []string) error {
 	if len(args) != 3 {
@@ -32,14 +32,39 @@ func Run(args []string) error {
 		return err
 	}
 
-	missing := findMissingInSpec(hurlPaths, string(endpointsMD), strings.Fields(string(pendingText)))
-	for _, line := range missing {
+	pendingGroups := strings.Fields(string(pendingText))
+	problems := append(
+		findHurlButNotInSpec(hurlPaths, string(endpointsMD), pendingGroups),
+		findPendingButInSpec(string(endpointsMD), pendingGroups)...,
+	)
+	for _, line := range problems {
 		fmt.Println(line)
 	}
-	if len(missing) > 0 {
-		return fmt.Errorf("%d endpoints have a hurl file but no spec", len(missing))
+	if len(problems) > 0 {
+		return fmt.Errorf("specs-check found %d problems", len(problems))
 	}
 	return nil
+}
+
+// findPendingButInSpec returns "remove from pending.txt: <server>/<group>", in pending.txt order,
+// for each pending group that already has an endpoint line in endpointsMD.
+func findPendingButInSpec(endpointsMD string, pendingGroups []string) []string {
+	groupsInEndpointsMD := map[string]bool{}
+	for endpoint := range parseEndpointsMD(endpointsMD) {
+		// "rust POST /bug-reports/{id}" → "rust", "bug-reports"
+		server, methodAndPath, _ := strings.Cut(endpoint, " ")
+		_, path, _ := strings.Cut(methodAndPath, " /")
+		group, _, _ := strings.Cut(path, "/")
+		groupsInEndpointsMD[server+"/"+group] = true
+	}
+
+	var pendingButInSpec []string
+	for _, pendingGroup := range pendingGroups {
+		if groupsInEndpointsMD[pendingGroup] {
+			pendingButInSpec = append(pendingButInSpec, "remove from pending.txt: "+pendingGroup)
+		}
+	}
+	return pendingButInSpec
 }
 
 // listHurlPaths returns every .hurl file under hurlDir, relative to it: "rust/likes/{classification}/{category}/{slug}/GET.hurl".
@@ -56,11 +81,11 @@ func listHurlPaths(hurlDir string) ([]string, error) {
 	return hurlPaths, err
 }
 
-// findMissingInSpec returns "missing in spec: <server> <METHOD> <path>", sorted, for each hurl file whose endpoint
+// findHurlButNotInSpec returns "missing in spec: <server> <METHOD> <path>", sorted, for each hurl file whose endpoint
 // has no line in endpointsMD. A hurl file in a pending group ("rust/likes") is skipped.
-func findMissingInSpec(hurlPaths []string, endpointsMD string, pendingGroups []string) []string {
+func findHurlButNotInSpec(hurlPaths []string, endpointsMD string, pendingGroups []string) []string {
 	specEndpoints := parseEndpointsMD(endpointsMD)
-	missing := map[string]bool{}
+	hurlButNotInSpec := map[string]bool{}
 	for _, hurlPath := range hurlPaths {
 		// "rust/likes/{slug}/GET-liked.hurl" → ["rust", "likes", "{slug}", "GET-liked.hurl"]
 		parts := strings.Split(hurlPath, "/")
@@ -72,10 +97,10 @@ func findMissingInSpec(hurlPaths []string, endpointsMD string, pendingGroups []s
 		method, _, _ := strings.Cut(strings.TrimSuffix(fileName, ".hurl"), "-")
 		endpoint := fmt.Sprintf("%s %s /%s", server, method, strings.Join(parts[1:len(parts)-1], "/"))
 		if !specEndpoints[endpoint] {
-			missing["missing in spec: "+endpoint] = true
+			hurlButNotInSpec["missing in spec: "+endpoint] = true
 		}
 	}
-	return slices.Sorted(maps.Keys(missing))
+	return slices.Sorted(maps.Keys(hurlButNotInSpec))
 }
 
 // parseEndpointsMD returns "<server> <METHOD> <path>" for every endpoint line in the text of doc-source/endpoints.md.

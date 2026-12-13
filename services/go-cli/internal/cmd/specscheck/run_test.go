@@ -23,17 +23,25 @@ func twoHurlPaths() []string {
 	}
 }
 
-func TestFindMissingInSpecPrintsTheHurlFileNotInTheList(t *testing.T) {
-	missing := findMissingInSpec(twoHurlPaths(), oneEndpointsMD(), nil)
+func TestFindHurlButNotInSpecPrintsTheHurlFileNotInTheList(t *testing.T) {
+	hurlButNotInSpec := findHurlButNotInSpec(twoHurlPaths(), oneEndpointsMD(), nil)
 	want := []string{"missing in spec: rust GET /likes/{slug}"}
-	if !slices.Equal(missing, want) {
-		t.Fatalf("got %q", missing)
+	if !slices.Equal(hurlButNotInSpec, want) {
+		t.Fatalf("got %q", hurlButNotInSpec)
 	}
 }
 
-func TestFindMissingInSpecSkipsAPendingGroup(t *testing.T) {
-	missing := findMissingInSpec(twoHurlPaths(), oneEndpointsMD(), []string{"rust/likes"})
-	if len(missing) != 0 {
-		t.Fatalf("got %q", missing)
+func TestFindPendingButInSpecPrintsAGroupAlreadyInTheSpec(t *testing.T) {
+	pendingButInSpec := findPendingButInSpec(oneEndpointsMD(), []string{"rust/bug-reports", "rust/likes"})
+	want := []string{"remove from pending.txt: rust/bug-reports"}
+	if !slices.Equal(pendingButInSpec, want) {
+		t.Fatalf("got %q", pendingButInSpec)
+	}
+}
+
+func TestFindHurlButNotInSpecSkipsAPendingGroup(t *testing.T) {
+	hurlButNotInSpec := findHurlButNotInSpec(twoHurlPaths(), oneEndpointsMD(), []string{"rust/likes"})
+	if len(hurlButNotInSpec) != 0 {
+		t.Fatalf("got %q", hurlButNotInSpec)
 	}
 }
