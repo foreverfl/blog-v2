@@ -132,6 +132,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run check
+      - run: npm run build-storybook
 
   build-haskell:
     name: Build haskell-api (Haskell)
