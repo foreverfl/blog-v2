@@ -99,6 +99,11 @@ specs:
 	cd doc-source/typespec && (test -d node_modules || npm ci --silent) && npx tsp compile .
 	cd services/go-cli && go run . endpoints-list ../../doc-source/endpoints.md ../../doc-source/typespec/tsp-output/@typespec/openapi3/*.json
 
+## specs-check: Fail when a hurl file's endpoint is missing from doc-source/endpoints.md (groups in doc-source/typespec/pending.txt are skipped)
+.PHONY: specs-check
+specs-check:
+	cd services/go-cli && go run . specs-check ../../hurl ../../doc-source/endpoints.md ../../doc-source/typespec/pending.txt
+
 # ── Test ────────────────────────────────────────────────────────────────────
 
 ## test: Run the tests of every service under services/
