@@ -1,0 +1,10 @@
+import "@typespec/http";
+import "./rust/bug-reports.tsp";
+
+using Http;
+
+@service(#{ title: "Rust API" })
+// Decorators apply bottom-up, so the last @server is listed first in the yaml.
+@server("http://localhost:3002", "Local")
+@server("https://api.mogumogu.dev/rust", "Production")
+namespace Rust;
