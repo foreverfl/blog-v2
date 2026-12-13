@@ -13,7 +13,6 @@ rust/comments
 rust/diet
 rust/github
 rust/health
-rust/import
 rust/places
 rust/posts
 rust/recipe
