@@ -45,15 +45,19 @@ func TestRenderEndpointsGroupsByTagAndPadsColumns(t *testing.T) {
 	}
 }
 
-func TestRenderEndpointsEndsALineWithItsStory(t *testing.T) {
+func TestRenderEndpointsListsTheStoriesUnderTheirEndpoint(t *testing.T) {
 	endpoints, _ := listEndpoints("rust", []byte(oneSpec()))
-	storyIDs := map[string]string{
-		"rust POST /likes": "molecules-good--liked",
+	storyIDs := map[string][]string{
+		"rust POST /likes": {"molecules-good--liked", "molecules-good--not-liked"},
 	}
 	lines := renderEndpoints(endpoints, "https://mogumogu.dev/api-docs", "https://mogumogu.dev/storybook", storyIDs)
-	want := "POST   /likes       Like a post <https://mogumogu.dev/api-docs#tag/likes/POST/likes> <https://mogumogu.dev/storybook/?path=/story/molecules-good--liked>"
-	if lines[len(lines)-1] != want {
-		t.Fatalf("got %q", lines[len(lines)-1])
+	want := []string{
+		"POST   /likes       Like a post <https://mogumogu.dev/api-docs#tag/likes/POST/likes>",
+		"  - <https://mogumogu.dev/storybook/?path=/story/molecules-good--liked>",
+		"  - <https://mogumogu.dev/storybook/?path=/story/molecules-good--not-liked>",
+	}
+	if got := lines[len(lines)-3:]; !slices.Equal(got, want) {
+		t.Fatalf("got %q", got)
 	}
 }
 

@@ -93,8 +93,8 @@ func listEndpoints(server string, specJSON []byte) ([]endpoint, error) {
 
 // renderEndpoints sorts the endpoints by server, tag, path and method, and returns them as lines
 // under "## <server>" and "### <tag>" headings, with the method and path columns padded to one width
-// and the endpoint's address on the docs page at the end, followed by its story's address when storyIDs has one.
-func renderEndpoints(endpoints []endpoint, docsURL, storybookURL string, storyIDs map[string]string) []string {
+// and the endpoint's address on the docs page at the end, then one indented line per story that calls it.
+func renderEndpoints(endpoints []endpoint, docsURL, storybookURL string, storyIDs map[string][]string) []string {
 	slices.SortFunc(endpoints, func(left, right endpoint) int {
 		return cmp.Or(
 			cmp.Compare(left.server, right.server),
@@ -123,12 +123,11 @@ func renderEndpoints(endpoints []endpoint, docsURL, storybookURL string, storyID
 		// Scalar's anchor for one operation: tag "likes", "POST", "/likes" → "#tag/likes/POST/likes"
 		docsLink := fmt.Sprintf("%s#tag/%s/%s%s", docsURL, listed.tag, listed.method, listed.path)
 		// widths 6 and 12: "POST", "/likes", "Like a post" → "POST   /likes       Like a post <https://…#tag/likes/POST/likes>"
-		line := fmt.Sprintf("%-*s %-*s %s <%s>", methodWidth, listed.method, pathWidth, listed.path, listed.summary, docsLink)
+		lines = append(lines, fmt.Sprintf("%-*s %-*s %s <%s>", methodWidth, listed.method, pathWidth, listed.path, listed.summary, docsLink))
 		// key as the story tags it: "rust GET /likes/{slug}"
-		if storyID, found := storyIDs[listed.server+" "+listed.method+" "+listed.path]; found {
-			line += fmt.Sprintf(" <%s/?path=/story/%s>", storybookURL, storyID)
+		for _, storyID := range storyIDs[listed.server+" "+listed.method+" "+listed.path] {
+			lines = append(lines, fmt.Sprintf("  - <%s/?path=/story/%s>", storybookURL, storyID))
 		}
-		lines = append(lines, line)
 		previous = listed
 	}
 	return lines

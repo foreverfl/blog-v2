@@ -2,6 +2,7 @@ package endpointslist
 
 import (
 	"maps"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -24,15 +25,15 @@ func TestStoryIDsByEndpointMapsATagToItsStory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]string{
-		"rust GET /likes/{slug}": "molecules-good--not-liked",
+	want := map[string][]string{
+		"rust GET /likes/{slug}": {"molecules-good--not-liked"},
 	}
-	if !maps.Equal(storyIDs, want) {
+	if !maps.EqualFunc(storyIDs, want, slices.Equal) {
 		t.Fatalf("got %v", storyIDs)
 	}
 }
 
-func TestStoryIDsByEndpointKeepsTheFirstIDForASharedTag(t *testing.T) {
+func TestStoryIDsByEndpointListsEveryStoryInNameOrder(t *testing.T) {
 	index := strings.Join([]string{
 		`{`,
 		`  "entries": {`,
@@ -51,7 +52,8 @@ func TestStoryIDsByEndpointKeepsTheFirstIDForASharedTag(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := storyIDs["rust GET /likes/{slug}"]; got != "molecules-good--liked" {
+	want := []string{"molecules-good--liked", "molecules-good--not-liked"}
+	if got := storyIDs["rust GET /likes/{slug}"]; !slices.Equal(got, want) {
 		t.Fatalf("got %q", got)
 	}
 }
