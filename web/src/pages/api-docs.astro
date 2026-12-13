@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API Reference — mogumogu</title>
+    <link rel="icon" href="/favicon.ico" />
+    <style is:inline>
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script is:inline src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.88.0/dist/browser/standalone.js"></script>
+    <script is:inline>
+      Scalar.createApiReference("#app", {
+        url: "/api-docs/openapi.Rust.yaml",
+      });
+    </script>
+  </body>
+</html>
