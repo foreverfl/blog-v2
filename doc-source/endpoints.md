@@ -27,6 +27,10 @@ GET    /hackernews/likes                         List the Hacker News item ids I
 DELETE /hackernews/likes/{hn_id}                 Unlike a Hacker News item <https://mogumogu.dev/api-docs#tag/hackernews/DELETE/hackernews/likes/{hn_id}>
 POST   /hackernews/likes/{hn_id}                 Like a Hacker News item <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/likes/{hn_id}>
 
+### health
+
+GET    /health                                   Check that the server is up <https://mogumogu.dev/api-docs#tag/health/GET/health>
+
 ### import
 
 GET    /import/jobs/{id}                         Get the status of an import job <https://mogumogu.dev/api-docs#tag/import/GET/import/jobs/{id}>
