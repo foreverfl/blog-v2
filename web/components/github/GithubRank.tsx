@@ -1,10 +1,10 @@
 import RepoModal from "@/components/github/RepoModal";
 import SettingsModal from "@/components/github/SettingsModal";
 import { kindUrl, repoKindUrl } from "@/components/github/kind-api";
-import { listUrl } from "@/components/github/list-url";
 import { rankDelta } from "@/components/github/rank-delta";
 import LoadMoreSentinel from "@/components/molecules/LoadMoreSentinel";
 import { RUST_API } from "@/lib/api-base";
+import { rustApi } from "@/lib/api/client";
 import { getValidAccessToken } from "@/lib/auth/token";
 import { useAuth } from "@/lib/context/auth-context";
 import { useToast } from "@/lib/context/toast-context";
@@ -36,6 +36,7 @@ export type RepoRow = {
 };
 
 const TABS = ["overall", "trending-daily", "trending-monthly"];
+const PAGE_SIZE = 100;
 
 type LanguageCount = { name: string; count: number };
 export type KindCount = { name: string; description: string; count: number };
@@ -55,12 +56,18 @@ async function fetchRanking(
   kind: string,
   lang: string,
 ): Promise<RepoRow[]> {
-  const path = listUrl({ offset, tab, kind, lang });
-  const response = await fetch(`${RUST_API}${path}`);
+  const filter = { kind: kind || undefined, lang: lang || undefined };
+  const since = tab === "trending-monthly" ? "monthly" : "daily";
+  const { data, response } = tab.startsWith("trending-")
+    ? await rustApi.GET("/github/trending", {
+        params: { query: { since, limit: PAGE_SIZE, offset, ...filter } },
+      })
+    : await rustApi.GET("/github/overall", {
+        params: { query: { limit: PAGE_SIZE, offset, ...filter } },
+      });
   if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`GET ${path}: ${response.status}`);
-  const body: { date: string; repos: RepoRow[] } = await response.json();
-  return body.repos;
+  if (!data) throw new Error(`GET ${response.url}: ${response.status}`);
+  return data.repos;
 }
 
 /**
@@ -69,13 +76,10 @@ async function fetchRanking(
  * @returns [{ name: "TypeScript", count: 21 }, ...]; [] when the api has no day yet (404)
  */
 async function fetchLanguages(): Promise<LanguageCount[]> {
-  const response = await fetch(`${RUST_API}/github/languages`);
+  const { data, response } = await rustApi.GET("/github/languages");
   if (response.status === 404) return [];
-  if (!response.ok)
-    throw new Error(`GET /github/languages: ${response.status}`);
-  const body: { date: string; languages: LanguageCount[] } =
-    await response.json();
-  return body.languages;
+  if (!data) throw new Error(`GET /github/languages: ${response.status}`);
+  return data.languages;
 }
 
 /**
@@ -84,10 +88,9 @@ async function fetchLanguages(): Promise<LanguageCount[]> {
  * @returns [{ name: "ai-llm", count: 12 }, ...]; [] before anything is classified
  */
 async function fetchKinds(): Promise<KindCount[]> {
-  const response = await fetch(`${RUST_API}/github/kinds`);
-  if (!response.ok) throw new Error(`GET /github/kinds: ${response.status}`);
-  const body: { kinds: KindCount[] } = await response.json();
-  return body.kinds;
+  const { data, response } = await rustApi.GET("/github/kinds");
+  if (!data) throw new Error(`GET /github/kinds: ${response.status}`);
+  return data.kinds;
 }
 
 /**
