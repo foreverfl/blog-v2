@@ -1,7 +1,6 @@
 "use client";
 
 import { rustApi } from "@/lib/api/client";
-import { getValidAccessToken } from "@/lib/auth/token";
 import { useAuth, useUserScopedState } from "@/lib/context/auth-context";
 import { useLoginModal } from "@/lib/context/login-modal-context";
 import { useClientPathname } from "@/lib/hooks/useClientPathname";
@@ -26,14 +25,11 @@ const Good = () => {
   const [likeCount, setLikeCount] = useState(0);
 
   const addLike = useCallback(async (): Promise<boolean> => {
-    const token = await getValidAccessToken();
-    if (!token) return false;
     try {
       const { response } = await rustApi.POST(
         "/likes/{classification}/{category}/{slug}",
         {
           params: { path: { classification, category, slug } },
-          headers: { Authorization: `Bearer ${token}` },
         },
       );
       return response.ok;
@@ -44,14 +40,11 @@ const Good = () => {
   }, [category, classification, slug]);
 
   const removeLike = useCallback(async (): Promise<boolean> => {
-    const token = await getValidAccessToken();
-    if (!token) return false;
     try {
       const { response } = await rustApi.DELETE(
         "/likes/{classification}/{category}/{slug}",
         {
           params: { path: { classification, category, slug } },
-          headers: { Authorization: `Bearer ${token}` },
         },
       );
       return response.ok;
@@ -94,15 +87,9 @@ const Good = () => {
     let cancelled = false;
     (async () => {
       try {
-        // Bearer is only needed for the caller-specific `liked` flag; the count
-        // is public, so an anonymous read still returns it.
-        const token = userEmail ? await getValidAccessToken() : null;
         const { data } = await rustApi.GET(
           "/likes/{classification}/{category}/{slug}",
-          {
-            params: { path: { classification, category, slug } },
-            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-          },
+          { params: { path: { classification, category, slug } } },
         );
         if (cancelled || !data) return;
         setLikeCount(data.like_count);
