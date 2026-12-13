@@ -1,5 +1,6 @@
 import "@typespec/http";
 import "./rust/bug-reports.tsp";
+import "./rust/diet.tsp";
 import "./rust/import.tsp";
 import "./rust/likes.tsp";
 import "./rust/places.tsp";

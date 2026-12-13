@@ -10,7 +10,6 @@ go/ur
 rust/anime
 rust/assets
 rust/comments
-rust/diet
 rust/github
 rust/health
 rust/posts
