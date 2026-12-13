@@ -75,9 +75,15 @@ POST   /import/json                              Start importing Hacker News ite
 
 ### likes
 
-DELETE /likes/{classification}/{category}/{slug} Unlike a post <https://mogumogu.dev/api-docs#tag/likes/DELETE/likes/{classification}/{category}/{slug}> <https://mogumogu.dev/storybook/?path=/story/molecules-good--liked>
-GET    /likes/{classification}/{category}/{slug} Get the like count of a post <https://mogumogu.dev/api-docs#tag/likes/GET/likes/{classification}/{category}/{slug}> <https://mogumogu.dev/storybook/?path=/story/molecules-good--liked>
-POST   /likes/{classification}/{category}/{slug} Like a post <https://mogumogu.dev/api-docs#tag/likes/POST/likes/{classification}/{category}/{slug}> <https://mogumogu.dev/storybook/?path=/story/molecules-good--liked>
+DELETE /likes/{classification}/{category}/{slug} Unlike a post <https://mogumogu.dev/api-docs#tag/likes/DELETE/likes/{classification}/{category}/{slug}>
+  - <https://mogumogu.dev/storybook/?path=/story/molecules-good--liked>
+  - <https://mogumogu.dev/storybook/?path=/story/molecules-good--not-liked>
+GET    /likes/{classification}/{category}/{slug} Get the like count of a post <https://mogumogu.dev/api-docs#tag/likes/GET/likes/{classification}/{category}/{slug}>
+  - <https://mogumogu.dev/storybook/?path=/story/molecules-good--liked>
+  - <https://mogumogu.dev/storybook/?path=/story/molecules-good--not-liked>
+POST   /likes/{classification}/{category}/{slug} Like a post <https://mogumogu.dev/api-docs#tag/likes/POST/likes/{classification}/{category}/{slug}>
+  - <https://mogumogu.dev/storybook/?path=/story/molecules-good--liked>
+  - <https://mogumogu.dev/storybook/?path=/story/molecules-good--not-liked>
 
 ### places
 

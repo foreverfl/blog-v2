@@ -10,9 +10,8 @@ import (
 const endpointTagPrefix = "endpoint:"
 
 // storyIDsByEndpoint reads Storybook's index.json and returns, for each endpoint a story is tagged with,
-// the id of that story: {"rust GET /likes/{slug}": "molecules-good--liked"}.
-// When several stories carry the same endpoint, the one first in name order wins.
-func storyIDsByEndpoint(indexJSON []byte) (map[string]string, error) {
+// the ids of the stories in name order: {"rust GET /likes/{slug}": ["molecules-good--liked", "molecules-good--not-liked"]}.
+func storyIDsByEndpoint(indexJSON []byte) (map[string][]string, error) {
 	var index struct {
 		Entries map[string]struct {
 			Type string   `json:"type"`
@@ -23,7 +22,7 @@ func storyIDsByEndpoint(indexJSON []byte) (map[string]string, error) {
 		return nil, err
 	}
 
-	storyIDs := map[string]string{}
+	storyIDs := map[string][]string{}
 	// index.Entries: {"molecules-good--liked": {"type": "story", "tags": ["dev", "endpoint:rust GET /likes/{slug}"]}}
 	// Walked in name order, so the same index always yields the same endpoints.md.
 	for _, storyID := range slices.Sorted(maps.Keys(index.Entries)) {
@@ -36,9 +35,7 @@ func storyIDsByEndpoint(indexJSON []byte) (map[string]string, error) {
 			if !isEndpointTag {
 				continue
 			}
-			if _, found := storyIDs[endpointKey]; !found {
-				storyIDs[endpointKey] = storyID
-			}
+			storyIDs[endpointKey] = append(storyIDs[endpointKey], storyID)
 		}
 	}
 	return storyIDs, nil
