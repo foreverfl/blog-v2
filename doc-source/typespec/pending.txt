@@ -14,7 +14,6 @@ rust/diet
 rust/github
 rust/health
 rust/import
-rust/likes
 rust/places
 rust/posts
 rust/recipe
