@@ -103,11 +103,11 @@ namespace Github {
   };
 
   @summary("Save a kind and its description")
+  @useAuth(BearerAuth)
   @put
   @route("/kinds/{name}")
   op saveKind(
     @path name: string,
-    @header authorization: string,
     @body body: {
       description: string;
     },
@@ -125,12 +125,12 @@ namespace Github {
   };
 
   @summary("Set a repo's kind by hand")
+  @useAuth(BearerAuth)
   @put
   @route("/repos/{owner}/{repo}/kind")
   op saveRepoKind(
     @path owner: string,
     @path repo: string,
-    @header authorization: string,
     @body body: {
       kind: string;
     },
