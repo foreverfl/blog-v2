@@ -23,7 +23,7 @@ namespace Places {
     @body body: {
       id: string;
       name: string;
-      category: string;
+      category: "ur" | "brewery" | "food" | "cafe" | "stay" | "sight" | "other";
       subcategory: string | null;
       address: string | null;
       lat: float64;
@@ -33,7 +33,7 @@ namespace Places {
       note: string | null;
       url: string | null;
       image_url: string | null;
-      kind: string | null;
+      kind: "direct" | "yearround" | "seasonal" | null;
       seasons: string[] | null;
       prefecture: string | null;
       city: string | null;
