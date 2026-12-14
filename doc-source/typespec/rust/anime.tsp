@@ -27,9 +27,9 @@ namespace Anime {
   }
 
   @summary("List clips: random unviewed feed, or liked clips newest first")
+  @useAuth(BearerAuth)
   @get
   op list(
-    @header authorization: string,
     @query viewed?: boolean,
     @query liked?: boolean,
     @query limit?: int64,
@@ -45,9 +45,9 @@ namespace Anime {
   };
 
   @summary("Upload a clip video and store its row")
+  @useAuth(BearerAuth)
   @post
   op upload(
-    @header authorization: string,
     @header contentType: "multipart/form-data",
     @multipartBody body: {
       file: HttpPart<File>;
@@ -70,10 +70,10 @@ namespace Anime {
   };
 
   @summary("Fill a clip's Jellyfin item or series title")
+  @useAuth(BearerAuth)
   @patch
   @route("/{id}")
   op update(
-    @header authorization: string,
     @path id: int64,
     @body body: {
       jellyfin_item?: string;
@@ -90,9 +90,10 @@ namespace Anime {
   };
 
   @summary("Delete an unliked clip and its video")
+  @useAuth(BearerAuth)
   @delete
   @route("/{id}")
-  op remove(@header authorization: string, @path id: int64): {
+  op remove(@path id: int64): {
     @statusCode statusCode: 204;
   } | {
     @statusCode statusCode: 400 | 401 | 404;
@@ -102,9 +103,10 @@ namespace Anime {
   };
 
   @summary("Count one view of a clip")
+  @useAuth(BearerAuth)
   @post
   @route("/{id}/view")
-  op view(@header authorization: string, @path id: int64): {
+  op view(@path id: int64): {
     @statusCode statusCode: 200;
     @body body: Clip;
   } | {
@@ -115,10 +117,10 @@ namespace Anime {
   };
 
   @summary("Upload a clip's webp thumbnail")
+  @useAuth(BearerAuth)
   @post
   @route("/{id}/thumbnail")
   op uploadThumbnail(
-    @header authorization: string,
     @header contentType: "multipart/form-data",
     @path id: int64,
     @multipartBody body: {
@@ -134,10 +136,10 @@ namespace Anime {
   };
 
   @summary("Log what the player saw when playback went wrong")
+  @useAuth(BearerAuth)
   @post
   @route("/{id}/playback-event")
   op logPlaybackEvent(
-    @header authorization: string,
     @path id: int64,
     @body body: {
       event: "stall" | "recovered" | "error" | "muted";
@@ -165,9 +167,10 @@ namespace Anime {
   };
 
   @summary("Like a clip so it is kept")
+  @useAuth(BearerAuth)
   @post
   @route("/{id}/like")
-  op like(@header authorization: string, @path id: int64): {
+  op like(@path id: int64): {
     @statusCode statusCode: 200;
     @body body: Clip;
   } | {
@@ -178,9 +181,10 @@ namespace Anime {
   };
 
   @summary("Unlike a clip")
+  @useAuth(BearerAuth)
   @delete
   @route("/{id}/like")
-  op unlike(@header authorization: string, @path id: int64): {
+  op unlike(@path id: int64): {
     @statusCode statusCode: 200;
     @body body: Clip;
   } | {

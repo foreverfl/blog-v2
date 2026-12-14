@@ -27,9 +27,9 @@ namespace Assets {
   }
 
   @summary("List assets page by page, optionally in one bucket")
+  @useAuth(BearerAuth)
   @get
   op list(
-    @header authorization: string,
     @query bucket?: string,
     @query page?: int64,
     @query per_page?: int64,
@@ -49,9 +49,9 @@ namespace Assets {
   };
 
   @summary("Upload files to a bucket, reusing an asset with the same SHA-256")
+  @useAuth(BearerAuth)
   @post
   op upload(
-    @header authorization: string,
     @header contentType: "multipart/form-data",
     @query bucket?: string,
     @multipartBody body: {
@@ -68,9 +68,10 @@ namespace Assets {
   };
 
   @summary("List the buckets this environment can use")
+  @useAuth(BearerAuth)
   @get
   @route("/buckets")
-  op listBuckets(@header authorization: string): {
+  op listBuckets(): {
     @statusCode statusCode: 200;
     @body body: {
       buckets: string[];
@@ -84,9 +85,10 @@ namespace Assets {
   };
 
   @summary("Make the asset rows match the objects in a bucket")
+  @useAuth(BearerAuth)
   @post
   @route("/sync")
-  op sync(@header authorization: string, @query bucket?: string): {
+  op sync(@query bucket?: string): {
     @statusCode statusCode: 200;
     @body body: {
       bucket: string;
@@ -101,9 +103,10 @@ namespace Assets {
   };
 
   @summary("Get one asset")
+  @useAuth(BearerAuth)
   @get
   @route("/{id}")
-  op get(@header authorization: string, @path id: string): {
+  op get(@path id: string): {
     @statusCode statusCode: 200;
     @body body: Asset;
   } | {
@@ -114,10 +117,10 @@ namespace Assets {
   };
 
   @summary("Rename an asset or change its status")
+  @useAuth(BearerAuth)
   @patch
   @route("/{id}")
   op update(
-    @header authorization: string,
     @path id: string,
     @body body: {
       file_name?: string;
@@ -134,9 +137,10 @@ namespace Assets {
   };
 
   @summary("Delete an asset and its stored object")
+  @useAuth(BearerAuth)
   @delete
   @route("/{id}")
-  op remove(@header authorization: string, @path id: string): {
+  op remove(@path id: string): {
     @statusCode statusCode: 204;
   } | {
     @statusCode statusCode: 400 | 401 | 404;
