@@ -46,10 +46,10 @@ hurl --test --variables-file hurl/production.env \
   status >= 200
   status < 300
   ```
-- `auth/login/google` and `auth/callback/google` have no status line: login redirects differently per environment, and callback is a placeholder.
+- `auth/login/{provider}` and `auth/callback/{provider}` have no status line: login redirects differently per environment, and callback is a placeholder.
 - When the server answers with another code (for example 201 on create), change only that file's status line.
 
 ## Notes
 
-- A 401 means `accessToken` expired: run `auth/login/google`, then `auth/refresh`, and replace `accessToken` in the env.
+- A 401 means `accessToken` expired: run `auth/login/{provider}`, then `auth/refresh`, and replace `accessToken` in the env.
 - `rust/import/jobs/{id}/GET.hurl` checks that a request without a token gets 401.
