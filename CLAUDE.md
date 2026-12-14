@@ -11,3 +11,9 @@
 - When that server cannot show a state (logged out, a different env value), do
   not start a second one to get it. Say "cannot be seen locally" and leave the
   check to the user.
+
+## API endpoints
+
+- When a route in `services/rust`, `services/go` or `services/auth` is added, changed or removed, the same commit edits `hurl/<server>/<path>/<METHOD>.hurl` and `doc-source/typespec/<server>/<group>.tsp`. A new `.tsp` file is also imported in `doc-source/typespec/main.tsp`.
+- Then run `make specs` and commit the regenerated `doc-source/endpoints.md` with it.
+- Why: `make specs-check` only looks at endpoints that have a hurl file, so a route added without one passes every check and is missing from the docs and the front's types.
