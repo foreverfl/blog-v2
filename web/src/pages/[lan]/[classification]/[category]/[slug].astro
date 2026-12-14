@@ -5,6 +5,8 @@ import TrendsIsland from "@/components/islands/TrendsIsland";
 import classifications from "@/public/category.json";
 import { buildExcerpt } from "@/lib/markdown/excerpt";
 import { getContentsStructure } from "@/lib/content/jsonHelpers";
+import type { paths } from "@/lib/api/schema/rust";
+import createClient from "openapi-fetch";
 
 // NOTE: Astro hoists getStaticPaths out of the frontmatter, so anything it
 // uses must live inside it (frontmatter consts are not in scope here).
@@ -15,6 +17,8 @@ export async function getStaticPaths() {
     process.env.API_RUST_INTERNAL_URL ||
     import.meta.env.PUBLIC_API_RUST_URL ||
     "http://localhost:3002";
+  // Not rustApi: its token middleware reads localStorage, which Node lacks.
+  const rustBuildApi = createClient<paths>({ baseUrl: RUST_API });
 
   const langs = ["en", "ko", "ja"];
   const perPage = 100;
@@ -71,13 +75,27 @@ export async function getStaticPaths() {
         let page = 1;
         let total = Infinity;
         while ((page - 1) * perPage < total) {
-          const listUrl = `${RUST_API}/posts/${classification.link}/${category.link}?lang=${lan}&page=${page}&per_page=${perPage}`;
-          const res = await fetch(listUrl).catch(() => null);
-          if (!res || !res.ok) break;
-          const data = await res.json();
-          total = data.total ?? 0;
-          for (const post of data.posts ?? []) slugs.push(post.slug);
-          if (!data.posts || data.posts.length === 0) break;
+          let data;
+          try {
+            ({ data } = await rustBuildApi.GET(
+              "/posts/{classification}/{category}",
+              {
+                params: {
+                  path: {
+                    classification: classification.link,
+                    category: category.link,
+                  },
+                  query: { lang: lan, page, per_page: perPage },
+                },
+              },
+            ));
+          } catch {
+            break;
+          }
+          if (!data) break;
+          total = data.total;
+          for (const post of data.posts) slugs.push(post.slug);
+          if (data.posts.length === 0) break;
           page++;
         }
 
@@ -86,10 +104,25 @@ export async function getStaticPaths() {
           let title = slug;
           let description = "";
           let image = "";
-          const detailUrl = `${RUST_API}/posts/${classification.link}/${category.link}/${slug}?lang=${lan}`;
-          const res = await fetch(detailUrl).catch(() => null);
-          if (res && res.ok) {
-            const post = await res.json();
+          let post;
+          try {
+            ({ data: post } = await rustBuildApi.GET(
+              "/posts/{classification}/{category}/{slug}",
+              {
+                params: {
+                  path: {
+                    classification: classification.link,
+                    category: category.link,
+                    slug,
+                  },
+                  query: { lang: lan },
+                },
+              },
+            ));
+          } catch {
+            post = undefined;
+          }
+          if (post) {
             image = post.image ?? "";
             const content = post.contents?.[0];
             title = content?.title || slug;
