@@ -45,10 +45,10 @@ hurl --test --variables-file hurl/production.env \
   status >= 200
   status < 300
   ```
-- `auth/login/google`과 `auth/callback/google`에는 status 줄이 없다. login은 환경마다 리다이렉트가 다르고, callback은 자리만 잡아 둔 파일이다.
+- `auth/login/{provider}`와 `auth/callback/{provider}`에는 status 줄이 없다. login은 환경마다 리다이렉트가 다르고, callback은 자리만 잡아 둔 파일이다.
 - 서버가 다른 코드로 답하면(예: create가 201) 그 파일의 status 줄만 고친다.
 
 ## 메모
 
-- 401이 나면 `accessToken`이 만료된 것이다: `auth/login/google` → `auth/refresh` 뒤 env의 `accessToken`만 바꾼다.
+- 401이 나면 `accessToken`이 만료된 것이다: `auth/login/{provider}` → `auth/refresh` 뒤 env의 `accessToken`만 바꾼다.
 - `rust/import/jobs/{id}/GET.hurl`은 토큰 없는 요청이 401을 받는지 본다.
