@@ -76,22 +76,18 @@ const Comment = ({}) => {
   const updateComment = useCallback(
     async (commentId: string, updatedComment: string) => {
       if (!user) throw new Error("not authenticated");
-      const token = await getValidAccessToken();
-      if (!token) throw new Error("not authenticated");
-      const res = await fetch(
-        `${RUST_API}/comments/${classification}/${category}/${slug}/${commentId}`,
+      const { data } = await rustApi.PATCH(
+        "/comments/{classification}/{category}/{slug}/{comment_id}",
         {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+          params: {
+            path: { classification, category, slug, comment_id: commentId },
           },
-          body: JSON.stringify({ content: updatedComment }),
+          body: { content: updatedComment },
         },
       );
-      if (!res.ok) throw new Error("failed to update comment");
+      if (!data) throw new Error("failed to update comment");
 
-      return res.json();
+      return data;
     },
     [category, classification, slug, user],
   );
@@ -99,16 +95,15 @@ const Comment = ({}) => {
   const deleteComment = useCallback(
     async (commentId: string) => {
       if (!user) throw new Error("not authenticated");
-      const token = await getValidAccessToken();
-      if (!token) throw new Error("not authenticated");
-      const res = await fetch(
-        `${RUST_API}/comments/${classification}/${category}/${slug}/${commentId}`,
+      const { response } = await rustApi.DELETE(
+        "/comments/{classification}/{category}/{slug}/{comment_id}",
         {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
+          params: {
+            path: { classification, category, slug, comment_id: commentId },
+          },
         },
       );
-      if (!res.ok) throw new Error("failed to delete comment");
+      if (!response.ok) throw new Error("failed to delete comment");
     },
     [category, classification, slug, user],
   );
