@@ -1,6 +1,6 @@
 "use client";
 
-import { API_AUTH_URL } from "@/lib/api-base";
+import { authApi } from "@/lib/api/auth-client";
 
 export function clearAuth() {
   localStorage.removeItem("access_token");
@@ -15,12 +15,10 @@ export function tryRefreshToken(): Promise<boolean> {
 
   refreshInFlight = (async () => {
     try {
-      const res = await fetch(`${API_AUTH_URL}/refresh`, {
-        method: "POST",
+      const { data } = await authApi.POST("/refresh", {
         credentials: "include",
       });
-      if (res.ok) {
-        const data = await res.json();
+      if (data) {
         localStorage.setItem("access_token", data.access_token);
         localStorage.setItem(
           "token_expires_at",
