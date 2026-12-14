@@ -1,7 +1,7 @@
 import { RUST_API } from "@/lib/api-base";
-import { getValidAccessToken } from "@/lib/auth/token";
+import { rustApi } from "@/lib/api/client";
 import type { Place, PlaceVisit, PlaceVisitBody } from "@/lib/map/places";
-import { apiGet, apiPut } from "@/lib/query/query";
+import { apiGet } from "@/lib/query/query";
 
 /**
  * Every place on the map, ITS details included. Public.
@@ -13,15 +13,16 @@ export function listPlaces(): Promise<Place[]> {
 }
 
 /**
- * My visit records. Needs a login; the token is refreshed first if expired.
+ * My visit records. Needs a login; the client refreshes the token first if expired.
  *
- * @returns one row per place I saved, [] when none
+ * @returns one row per place I saved, [] when none; throws on a non-2xx
  */
 export async function listMyVisits(): Promise<PlaceVisit[]> {
-  const token = await getValidAccessToken();
-  return apiGet<PlaceVisit[]>(`${RUST_API}/places/mine`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const { data, response } = await rustApi.GET("/places/mine");
+  if (!data) {
+    throw new Error(`GET /places/mine: ${response.status}`);
+  }
+  return data;
 }
 
 /**
@@ -29,14 +30,18 @@ export async function listMyVisits(): Promise<PlaceVisit[]> {
  *
  * @param placeId - the place's uuid
  * @param body - the five record fields; applied_count is required
- * @returns the saved row
+ * @returns the saved row; throws on a non-2xx
  */
 export async function saveMyVisit(
   placeId: string,
   body: PlaceVisitBody,
 ): Promise<PlaceVisit> {
-  const token = await getValidAccessToken();
-  return apiPut<PlaceVisit>(`${RUST_API}/places/${placeId}/mine`, body, {
-    headers: { Authorization: `Bearer ${token}` },
+  const { data, response } = await rustApi.PUT("/places/{id}/mine", {
+    params: { path: { id: placeId } },
+    body,
   });
+  if (!data) {
+    throw new Error(`PUT /places/${placeId}/mine: ${response.status}`);
+  }
+  return data;
 }
