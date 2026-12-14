@@ -11,7 +11,8 @@ import {
   useState,
 } from "react";
 
-import { API_AUTH_URL, isLoginSkipped } from "@/lib/api-base";
+import { isLoginSkipped } from "@/lib/api-base";
+import { authApi } from "@/lib/api/auth-client";
 import { clearAuth, tryRefreshToken } from "@/lib/auth/token";
 
 const ADMIN_EMAILS =
@@ -64,27 +65,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       const currentToken = localStorage.getItem("access_token");
-      const res = await fetch(`${API_AUTH_URL}/me`, {
-        headers: { Authorization: `Bearer ${currentToken}` },
+      const { data: me, response } = await authApi.GET("/me", {
+        params: { header: { authorization: `Bearer ${currentToken}` } },
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        setUserData(data);
+      if (me) {
+        setUserData(me);
         setIsLoggedIn(true);
         return;
       }
 
-      if (res.status === 401) {
+      if (response.status === 401) {
         const refreshed = await tryRefreshToken();
         if (refreshed) {
           const retryToken = localStorage.getItem("access_token");
-          const retryRes = await fetch(`${API_AUTH_URL}/me`, {
-            headers: { Authorization: `Bearer ${retryToken}` },
+          const { data: retryMe } = await authApi.GET("/me", {
+            params: { header: { authorization: `Bearer ${retryToken}` } },
           });
-          if (retryRes.ok) {
-            const data = await retryRes.json();
-            setUserData(data);
+          if (retryMe) {
+            setUserData(retryMe);
             setIsLoggedIn(true);
             return;
           }
@@ -109,10 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     try {
-      await fetch(`${API_AUTH_URL}/logout`, {
-        method: "POST",
-        credentials: "include",
-      });
+      await authApi.POST("/logout", { credentials: "include" });
     } catch (e) {
       console.error("Logout failed:", e);
     }
