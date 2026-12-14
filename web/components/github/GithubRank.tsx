@@ -1,15 +1,11 @@
 import RepoModal from "@/components/github/RepoModal";
 import SettingsModal from "@/components/github/SettingsModal";
-import { kindUrl, repoKindUrl } from "@/components/github/kind-api";
 import { rankDelta } from "@/components/github/rank-delta";
 import LoadMoreSentinel from "@/components/molecules/LoadMoreSentinel";
-import { RUST_API } from "@/lib/api-base";
 import { rustApi } from "@/lib/api/client";
-import { getValidAccessToken } from "@/lib/auth/token";
 import { useAuth } from "@/lib/context/auth-context";
 import { useToast } from "@/lib/context/toast-context";
 import "@/lib/i18n";
-import { apiPut } from "@/lib/query/query";
 import {
   useInfiniteQuery,
   useQuery,
@@ -121,12 +117,14 @@ async function fetchKinds(): Promise<KindCount[]> {
  * @returns resolves once the api answers 2xx; throws otherwise
  */
 async function saveRepoKind(fullName: string, kind: string): Promise<void> {
-  const token = await getValidAccessToken();
-  await apiPut(
-    `${RUST_API}${repoKindUrl(fullName)}`,
-    { kind },
-    { headers: { Authorization: `Bearer ${token}` } },
-  );
+  const [owner, repo] = fullName.split("/", 2);
+  const { response } = await rustApi.PUT("/github/repos/{owner}/{repo}/kind", {
+    params: { path: { owner, repo } },
+    body: { kind },
+  });
+  if (!response.ok) {
+    throw new Error(`PUT /github/repos/${fullName}/kind: ${response.status}`);
+  }
 }
 
 /**
@@ -137,12 +135,13 @@ async function saveRepoKind(fullName: string, kind: string): Promise<void> {
  * @returns resolves once the api answers 2xx; throws otherwise
  */
 async function saveKind(name: string, description: string): Promise<void> {
-  const token = await getValidAccessToken();
-  await apiPut(
-    `${RUST_API}${kindUrl(name)}`,
-    { description },
-    { headers: { Authorization: `Bearer ${token}` } },
-  );
+  const { response } = await rustApi.PUT("/github/kinds/{name}", {
+    params: { path: { name } },
+    body: { description },
+  });
+  if (!response.ok) {
+    throw new Error(`PUT /github/kinds/${name}: ${response.status}`);
+  }
 }
 
 const CELL =
