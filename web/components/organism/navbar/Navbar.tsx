@@ -1,6 +1,6 @@
 "use client";
 
-import { RUST_API } from "@/lib/api-base";
+import { rustApi } from "@/lib/api/client";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useClientPathname } from "@/lib/hooks/useClientPathname";
 
@@ -57,14 +57,19 @@ const Navbar: React.FC = () => {
     let cancelled = false;
     (async () => {
       try {
-        const response = await fetch(
-          `${RUST_API}/posts/${classification}/${category}/${slug}?lang=${lan}`,
+        const { data } = await rustApi.GET(
+          "/posts/{classification}/{category}/{slug}",
+          {
+            params: {
+              path: { classification, category, slug },
+              query: { lang: lan },
+            },
+          },
         );
-        if (!response.ok) {
+        if (!data) {
           console.error("Failed to fetch post metadata");
           return;
         }
-        const data = await response.json();
         if (cancelled) return;
         setPostData({
           path: pathname,
