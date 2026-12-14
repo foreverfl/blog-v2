@@ -8,12 +8,10 @@ namespace Rust;
 @route("/import")
 namespace Import {
   @summary("Start importing Hacker News items from a date to today")
+  @useAuth(BearerAuth)
   @post
   @route("/json")
-  op json(
-    @header authorization: string,
-    @query from: string,
-  ): {
+  op json(@query from: string): {
     @statusCode statusCode: 202;
     @body body: {
       job_id: string;
@@ -27,9 +25,10 @@ namespace Import {
   };
 
   @summary("Get the status of an import job")
+  @useAuth(BearerAuth)
   @get
   @route("/jobs/{id}")
-  op job(@path id: string, @header authorization: string): {
+  op job(@path id: string): {
     @statusCode statusCode: 200;
     @body body: {
       status: "processing" | "completed";

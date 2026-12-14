@@ -46,9 +46,10 @@ namespace Places {
   };
 
   @summary("List my visit records")
+  @useAuth(BearerAuth)
   @get
   @route("/mine")
-  op listMine(@header authorization: string): {
+  op listMine(): {
     @statusCode statusCode: 200;
     @body body: PlaceVisit[];
   } | {
@@ -59,11 +60,11 @@ namespace Places {
   };
 
   @summary("Save my visit record for a place")
+  @useAuth(BearerAuth)
   @put
   @route("/{id}/mine")
   op saveMine(
     @path id: string,
-    @header authorization: string,
     @body body: {
       applied_count: int16;
       last_applied_on?: plainDate | null;

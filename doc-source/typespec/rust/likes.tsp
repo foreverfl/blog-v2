@@ -27,6 +27,7 @@ namespace Likes {
   };
 
   @summary("Like a post")
+  @useAuth(BearerAuth)
   @post
   op add(
     @path classification: string,
@@ -42,6 +43,7 @@ namespace Likes {
   };
 
   @summary("Unlike a post")
+  @useAuth(BearerAuth)
   @delete
   op remove(
     @path classification: string,
