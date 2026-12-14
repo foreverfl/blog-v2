@@ -1,6 +1,7 @@
 "use client";
 
 import { RUST_API } from "@/lib/api-base";
+import { rustApi } from "@/lib/api/client";
 import ConfirmModal from "@/components/modal/ConfirmModal";
 import PromptModal from "@/components/modal/PromptModal";
 import { getValidAccessToken } from "@/lib/auth/token";
@@ -16,10 +17,10 @@ interface Comment {
   id: string;
   email: string;
   username: string;
-  photo: string;
+  photo: string | null;
   content: string;
   created_at: string;
-  reply: string;
+  reply: string | null;
   replied_at: string | null;
 }
 
@@ -58,22 +59,16 @@ const Comment = ({}) => {
   const createComment = useCallback(
     async (commentText: string) => {
       if (!user) throw new Error("not authenticated");
-      const token = await getValidAccessToken();
-      if (!token) throw new Error("not authenticated");
-      const res = await fetch(
-        `${RUST_API}/comments/${classification}/${category}/${slug}`,
+      const { data } = await rustApi.POST(
+        "/comments/{classification}/{category}/{slug}",
         {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ content: commentText }),
+          params: { path: { classification, category, slug } },
+          body: { content: commentText },
         },
       );
-      if (!res.ok) throw new Error("failed to post comment");
+      if (!data) throw new Error("failed to post comment");
 
-      return res.json();
+      return data;
     },
     [category, classification, slug, user],
   );
@@ -274,11 +269,11 @@ const Comment = ({}) => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(
-          `${RUST_API}/comments/${classification}/${category}/${slug}`,
+        const { data } = await rustApi.GET(
+          "/comments/{classification}/{category}/{slug}",
+          { params: { path: { classification, category, slug } } },
         );
-        const data = await res.json();
-        if (cancelled) return;
+        if (cancelled || !data) return;
         setComments(data);
       } catch (e) {
         console.error("Failed to fetch comments:", e);
