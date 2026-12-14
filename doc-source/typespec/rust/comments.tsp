@@ -35,9 +35,9 @@ namespace Comments {
   };
 
   @summary("Post a comment")
+  @useAuth(BearerAuth)
   @post
   op create(
-    @header authorization: string,
     @path classification: string,
     @path category: string,
     @path slug: string,
@@ -55,10 +55,10 @@ namespace Comments {
   };
 
   @summary("Edit my comment")
+  @useAuth(BearerAuth)
   @patch
   @route("/{comment_id}")
   op update(
-    @header authorization: string,
     @path classification: string,
     @path category: string,
     @path slug: string,
@@ -77,10 +77,10 @@ namespace Comments {
   };
 
   @summary("Delete my comment")
+  @useAuth(BearerAuth)
   @delete
   @route("/{comment_id}")
   op remove(
-    @header authorization: string,
     @path classification: string,
     @path category: string,
     @path slug: string,
@@ -95,10 +95,10 @@ namespace Comments {
   };
 
   @summary("Set the admin reply to a comment")
+  @useAuth(BearerAuth)
   @patch
   @route("/{comment_id}/admin")
   op updateReply(
-    @header authorization: string,
     @path classification: string,
     @path category: string,
     @path slug: string,
@@ -117,10 +117,10 @@ namespace Comments {
   };
 
   @summary("Delete the admin reply to a comment")
+  @useAuth(BearerAuth)
   @delete
   @route("/{comment_id}/admin")
   op deleteReply(
-    @header authorization: string,
     @path classification: string,
     @path category: string,
     @path slug: string,

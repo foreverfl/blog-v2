@@ -83,9 +83,9 @@ namespace Posts {
   }
 
   @summary("Create a post with its contents")
+  @useAuth(BearerAuth)
   @post
   op create(
-    @header authorization: string,
     @body body: {
       classification: string;
       category: string;
@@ -124,10 +124,10 @@ namespace Posts {
   };
 
   @summary("Mark posts as indexed for search")
+  @useAuth(BearerAuth)
   @put
   @route("/mark-indexed")
   op markIndexed(
-    @header authorization: string,
     @body body: {
       ids: string[];
     },
@@ -187,10 +187,10 @@ namespace Posts {
   };
 
   @summary("Update a post and its contents")
+  @useAuth(BearerAuth)
   @put
   @route("/{classification}/{category}/{slug}")
   op update(
-    @header authorization: string,
     @path classification: string,
     @path category: string,
     @path slug: string,
@@ -212,10 +212,10 @@ namespace Posts {
   };
 
   @summary("Delete a post")
+  @useAuth(BearerAuth)
   @delete
   @route("/{classification}/{category}/{slug}")
   op remove(
-    @header authorization: string,
     @path classification: string,
     @path category: string,
     @path slug: string,
