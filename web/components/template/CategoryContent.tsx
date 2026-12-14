@@ -1,17 +1,17 @@
 "use client";
 
-import { RUST_API } from "@/lib/api-base";
+import { rustApi } from "@/lib/api/client";
 import React, { useEffect, useState } from "react";
 import LinkWithSpinning from "../molecules/LinkWithSpinning";
 import Pagination from "../molecules/Pagination";
 
 interface PostItem {
   slug: string;
-  title?: string;
+  title: string | null;
   created_at: string;
   classification: string;
   category: string;
-  image?: string;
+  image: string | null;
 }
 
 interface Classification {
@@ -69,12 +69,15 @@ const CategoryContent: React.FC<Props> = ({
   useEffect(() => {
     if (!classification || !category) return;
 
-    fetch(
-      `${RUST_API}/posts/${classification}/${category}?lang=${lan}&page=${currentPage}&per_page=${POSTS_PER_PAGE}`,
-    )
-      .then(async (res) => {
-        if (!res.ok) return;
-        const data = await res.json();
+    rustApi
+      .GET("/posts/{classification}/{category}", {
+        params: {
+          path: { classification, category },
+          query: { lang: lan, page: currentPage, per_page: POSTS_PER_PAGE },
+        },
+      })
+      .then(({ data }) => {
+        if (!data) return;
         setPosts(data.posts);
         setTotal(data.total);
       })
