@@ -1,10 +1,8 @@
 "use client";
 
-import { RUST_API } from "@/lib/api-base";
 import { rustApi } from "@/lib/api/client";
 import ConfirmModal from "@/components/modal/ConfirmModal";
 import PromptModal from "@/components/modal/PromptModal";
-import { getValidAccessToken } from "@/lib/auth/token";
 import { useAuth, useUserScopedState } from "@/lib/context/auth-context";
 import { useLoginModal } from "@/lib/context/login-modal-context";
 import { useToast } from "@/lib/context/toast-context";
@@ -110,39 +108,36 @@ const Comment = ({}) => {
 
   const upsertAdminReply = useCallback(
     async (commentId: string, reply: string) => {
-      const token = await getValidAccessToken();
-      if (!token) throw new Error("not authenticated");
-      const res = await fetch(
-        `${RUST_API}/comments/${classification}/${category}/${slug}/${commentId}/admin`,
+      if (!user) throw new Error("not authenticated");
+      const { data } = await rustApi.PATCH(
+        "/comments/{classification}/{category}/{slug}/{comment_id}/admin",
         {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+          params: {
+            path: { classification, category, slug, comment_id: commentId },
           },
-          body: JSON.stringify({ reply }),
+          body: { reply },
         },
       );
-      if (!res.ok) throw new Error("Admin comment submission failed");
-      return res.json();
+      if (!data) throw new Error("Admin comment submission failed");
+      return data;
     },
-    [category, classification, slug],
+    [category, classification, slug, user],
   );
 
   const deleteAdminReply = useCallback(
     async (commentId: string) => {
-      const token = await getValidAccessToken();
-      if (!token) throw new Error("not authenticated");
-      const res = await fetch(
-        `${RUST_API}/comments/${classification}/${category}/${slug}/${commentId}/admin`,
+      if (!user) throw new Error("not authenticated");
+      const { response } = await rustApi.DELETE(
+        "/comments/{classification}/{category}/{slug}/{comment_id}/admin",
         {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
+          params: {
+            path: { classification, category, slug, comment_id: commentId },
+          },
         },
       );
-      if (!res.ok) throw new Error("Admin comment deletion failed");
+      if (!response.ok) throw new Error("Admin comment deletion failed");
     },
-    [category, classification, slug],
+    [category, classification, slug, user],
   );
 
   const handleAddComment = async () => {
