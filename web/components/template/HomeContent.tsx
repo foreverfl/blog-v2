@@ -1,6 +1,6 @@
 "use client";
 
-import { RUST_API } from "@/lib/api-base";
+import { rustApi } from "@/lib/api/client";
 import React, { useEffect, useState } from "react";
 import AllCategory from "@/components/organism/AllCategory";
 import { resolveExistingThumbnail } from "@/lib/hackernews/resolveImage";
@@ -26,11 +26,11 @@ const HomeContent: React.FC<Props> = ({ lan }) => {
     const mapPosts = (
       posts: {
         slug: string;
-        title?: string;
+        title: string | null;
         created_at: string;
         classification: string;
         category: string;
-        image?: string;
+        image: string | null;
       }[],
     ): Promise<PostItem[]> =>
       Promise.all(
@@ -45,18 +45,22 @@ const HomeContent: React.FC<Props> = ({ lan }) => {
         })),
       );
 
+    const query = { lang: lan, per_page: 8 };
     Promise.all([
-      fetch(`${RUST_API}/posts/recent?lang=${lan}&per_page=8`),
-      fetch(`${RUST_API}/posts/trends/hackernews?lang=${lan}&per_page=8`),
+      rustApi.GET("/posts/recent", { params: { query } }),
+      rustApi.GET("/posts/{classification}/{category}", {
+        params: {
+          path: { classification: "trends", category: "hackernews" },
+          query,
+        },
+      }),
     ])
       .then(async ([recentRes, hnRes]) => {
-        if (recentRes.ok) {
-          const data = await recentRes.json();
-          setRecentPosts(await mapPosts(data.posts));
+        if (recentRes.data) {
+          setRecentPosts(await mapPosts(recentRes.data.posts));
         }
-        if (hnRes.ok) {
-          const data = await hnRes.json();
-          setHackernewsPosts(await mapPosts(data.posts));
+        if (hnRes.data) {
+          setHackernewsPosts(await mapPosts(hnRes.data.posts));
         }
       })
       .catch((err) => console.error("Failed to fetch posts:", err));
