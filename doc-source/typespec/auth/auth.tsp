@@ -64,8 +64,9 @@ namespace Callback {
 @route("/refresh")
 namespace Refresh {
   @summary("Get a new access token with the refresh token cookie")
+  @useAuth(ApiKeyAuth<ApiKeyLocation.cookie, "refresh_token">)
   @post
-  op refresh(@cookie refresh_token: string): {
+  op refresh(): {
     @statusCode statusCode: 200;
     @body body: {
       access_token: string;
