@@ -1,6 +1,6 @@
 "use client";
 
-import { RUST_API } from "@/lib/api-base";
+import { rustApi } from "@/lib/api/client";
 import CloudflareTurnstile from "@/components/atom/CloudflareTurnstile";
 import { useToast } from "@/lib/context/toast-context";
 import "@/lib/i18n";
@@ -31,12 +31,10 @@ const BugReport: FC<BugReportProps> = ({ isOpen, setIsOpen }) => {
     setLoading(true);
     try {
       // Turnstile-gated submit; the Rust endpoint verifies the token server-side.
-      const res = await fetch(`${RUST_API}/bug-reports`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ turnstileToken, title, content }),
+      const { response } = await rustApi.POST("/bug-reports", {
+        body: { turnstileToken, title, content },
       });
-      if (!res.ok) throw new Error("API error");
+      if (!response.ok) throw new Error("API error");
 
       setTitle("");
       setContent("");
