@@ -8,8 +8,9 @@ namespace Rust;
 @route("/hackernews/likes")
 namespace HackerNews {
   @summary("List the Hacker News item ids I liked")
+  @useAuth(BearerAuth)
   @get
-  op listLikes(@header authorization: string): {
+  op listLikes(): {
     @statusCode statusCode: 200;
     @body body: {
       ids: int64[];
@@ -22,9 +23,10 @@ namespace HackerNews {
   };
 
   @summary("Like a Hacker News item")
+  @useAuth(BearerAuth)
   @post
   @route("/{hn_id}")
-  op addLike(@header authorization: string, @path hn_id: int64): {
+  op addLike(@path hn_id: int64): {
     @statusCode statusCode: 200;
   } | {
     @statusCode statusCode: 401;
@@ -34,9 +36,10 @@ namespace HackerNews {
   };
 
   @summary("Unlike a Hacker News item")
+  @useAuth(BearerAuth)
   @delete
   @route("/{hn_id}")
-  op removeLike(@header authorization: string, @path hn_id: int64): {
+  op removeLike(@path hn_id: int64): {
     @statusCode statusCode: 200;
   } | {
     @statusCode statusCode: 401;

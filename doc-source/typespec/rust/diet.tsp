@@ -15,8 +15,9 @@ namespace Diet {
   }
 
   @summary("Get my body profile")
+  @useAuth(BearerAuth)
   @get
-  op getProfile(@header authorization: string): {
+  op getProfile(): {
     @statusCode statusCode: 200;
     @body body: DietProfile;
   } | {
@@ -27,9 +28,9 @@ namespace Diet {
   };
 
   @summary("Save my body profile")
+  @useAuth(BearerAuth)
   @put
   op saveProfile(
-    @header authorization: string,
     @body body: {
       height_cm: float64;
       target_weight_kg?: float64 | null;
@@ -46,9 +47,10 @@ namespace Diet {
   };
 
   @summary("Get my BMI and how far my goal weight is")
+  @useAuth(BearerAuth)
   @get
   @route("/stats")
-  op getStats(@header authorization: string, @query weight?: float64): {
+  op getStats(@query weight?: float64): {
     @statusCode statusCode: 200;
     @body body: {
       weight_kg: float64;
