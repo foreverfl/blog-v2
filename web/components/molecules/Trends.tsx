@@ -1,8 +1,7 @@
 "use client";
 
-import { RUST_API } from "@/lib/api-base";
 import TrendItemActions from "@/components/atom/TrendItemActions";
-import { getValidAccessToken } from "@/lib/auth/token";
+import { rustApi } from "@/lib/api/client";
 import { useAuth, useUserScopedState } from "@/lib/context/auth-context";
 import { useLoginModal } from "@/lib/context/login-modal-context";
 import { useToast } from "@/lib/context/toast-context";
@@ -49,15 +48,10 @@ export default function Trends({ items }: { items: TrendItem[] }) {
     if (!user) return;
 
     let cancelled = false;
-    getValidAccessToken()
-      .then((token) => {
-        if (cancelled || !token) return;
-        return fetch(`${RUST_API}/hackernews/likes`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      })
-      .then((res) => (res && res.ok ? res.json() : { ids: [] }))
-      .then((data: { ids: number[] }) => {
+    rustApi
+      .GET("/hackernews/likes")
+      .then(({ data }) => data ?? { ids: [] })
+      .then((data) => {
         if (!cancelled && Array.isArray(data.ids)) {
           setLikedIds(new Set(data.ids));
         }
@@ -91,19 +85,21 @@ export default function Trends({ items }: { items: TrendItem[] }) {
       });
     };
 
-    getValidAccessToken()
-      .then((token) => {
-        if (!token) {
+    const likePath = { params: { path: { hn_id: hnId } } };
+    let request;
+    if (wasLiked) {
+      request = rustApi.DELETE("/hackernews/likes/{hn_id}", likePath);
+    } else {
+      request = rustApi.POST("/hackernews/likes/{hn_id}", likePath);
+    }
+    request
+      .then(({ response }) => {
+        if (response.status === 401) {
           revert();
           openLoginModal();
-          return;
+        } else if (!response.ok) {
+          revert();
         }
-        return fetch(`${RUST_API}/hackernews/likes/${hnId}`, {
-          method: wasLiked ? "DELETE" : "POST",
-          headers: { Authorization: `Bearer ${token}` },
-        }).then((res) => {
-          if (!res.ok) revert();
-        });
       })
       .catch(revert);
   };
