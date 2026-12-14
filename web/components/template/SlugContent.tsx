@@ -1,6 +1,6 @@
 "use client";
 
-import { RUST_API } from "@/lib/api-base";
+import { rustApi } from "@/lib/api/client";
 import React, { useEffect, useState } from "react";
 import { useClientPathname } from "@/lib/hooks/useClientPathname";
 import ReactMarkdown from "react-markdown";
@@ -41,13 +41,18 @@ const SlugContent: React.FC = () => {
   useEffect(() => {
     if (!classification || !category || !slug) return;
 
-    fetch(`${RUST_API}/posts/${classification}/${category}/${slug}?lang=${lan}`)
-      .then(async (res) => {
-        if (!res.ok) {
+    rustApi
+      .GET("/posts/{classification}/{category}/{slug}", {
+        params: {
+          path: { classification, category, slug },
+          query: { lang: lan },
+        },
+      })
+      .then(({ data }) => {
+        if (!data) {
           setNotFound(true);
           return;
         }
-        const data = await res.json();
         setPost(data);
       })
       .catch((err) => {
