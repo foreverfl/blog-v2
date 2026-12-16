@@ -1,5 +1,6 @@
 import { AuthProvider } from "@/lib/context/auth-context";
 import { LoginModalProvider } from "@/lib/context/login-modal-context";
+import { ToastProvider } from "@/lib/context/toast-context";
 import type { Preview } from "@storybook/react-vite";
 import { sb } from "storybook/test";
 import "../styles/globals.css";
@@ -12,7 +13,9 @@ const preview: Preview = {
     (Story) => (
       <AuthProvider>
         <LoginModalProvider>
-          <Story />
+          <ToastProvider>
+            <Story />
+          </ToastProvider>
         </LoginModalProvider>
       </AuthProvider>
     ),
