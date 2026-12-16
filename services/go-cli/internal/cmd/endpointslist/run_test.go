@@ -81,6 +81,8 @@ func TestRenderEndpointsSeparatesTheSamePathOnTwoServers(t *testing.T) {
 		"",
 		"GET /health Check health <https://mogumogu.dev/api-docs#tag/health/GET/health>",
 		"",
+		"---",
+		"",
 		"## rust",
 		"",
 		"### health",

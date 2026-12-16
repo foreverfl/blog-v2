@@ -114,6 +114,11 @@ func renderEndpoints(endpoints []endpoint, docsURL, storybookURL string, storyID
 	var previous endpoint
 	for _, listed := range endpoints {
 		isNewServer := listed.server != previous.server
+		isFirstServer := len(lines) == 0
+		if isNewServer && !isFirstServer {
+			// a blank line first: "---" right under a text line turns that line into a heading
+			lines = append(lines, "", "---")
+		}
 		if isNewServer {
 			lines = append(lines, "", "## "+listed.server)
 		}
