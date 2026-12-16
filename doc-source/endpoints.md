@@ -82,6 +82,8 @@ POST   /bug-reports                                                    Submit a 
 ### comments
 
 GET    /comments/{classification}/{category}/{slug}                    List the comments of a post, oldest first <https://mogumogu.dev/api-docs#tag/comments/GET/comments/{classification}/{category}/{slug}>
+  - <https://mogumogu.dev/storybook/?path=/story/molecules-comment--no-comments>
+  - <https://mogumogu.dev/storybook/?path=/story/molecules-comment--two-comments>
 POST   /comments/{classification}/{category}/{slug}                    Post a comment <https://mogumogu.dev/api-docs#tag/comments/POST/comments/{classification}/{category}/{slug}>
 DELETE /comments/{classification}/{category}/{slug}/{comment_id}       Delete my comment <https://mogumogu.dev/api-docs#tag/comments/DELETE/comments/{classification}/{category}/{slug}/{comment_id}>
 PATCH  /comments/{classification}/{category}/{slug}/{comment_id}       Edit my comment <https://mogumogu.dev/api-docs#tag/comments/PATCH/comments/{classification}/{category}/{slug}/{comment_id}>
