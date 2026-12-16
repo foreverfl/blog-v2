@@ -112,6 +112,7 @@ GET    /github/trending                                                List a da
 ### hackernews
 
 GET    /hackernews/likes                                               List the Hacker News item ids I liked <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/likes>
+  - <https://mogumogu.dev/storybook/?path=/story/molecules-trends--one-liked>
 DELETE /hackernews/likes/{hn_id}                                       Unlike a Hacker News item <https://mogumogu.dev/api-docs#tag/hackernews/DELETE/hackernews/likes/{hn_id}>
 POST   /hackernews/likes/{hn_id}                                       Like a Hacker News item <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/likes/{hn_id}>
 
