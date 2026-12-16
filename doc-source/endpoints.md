@@ -31,6 +31,32 @@ POST   /refresh                                                        Get a new
 
 ## go
 
+### hackernews
+
+GET    /hackernews                                                     Get today's top 100 Hacker News articles, fetching them on the first call <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews>
+POST   /hackernews/draw                                                Queue drawing today's cover image from the article summaries <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/draw>
+GET    /hackernews/draw/status                                         Get the progress of today's cover image <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/draw/status>
+GET    /hackernews/draw/status/{date}                                  Get the progress of a date's cover image <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/draw/status/{date}>
+POST   /hackernews/draw/{date}                                         Queue drawing a date's cover image from the article summaries <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/draw/{date}>
+POST   /hackernews/fetch                                               Start scraping the linked pages of today's articles <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/fetch>
+GET    /hackernews/fetch/status                                        Get the progress of today's fetch run <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/fetch/status>
+GET    /hackernews/fetch/status/{date}                                 Get the progress of a date's fetch run <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/fetch/status/{date}>
+POST   /hackernews/fetch/{date}                                        Start scraping the linked pages of a date's articles <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/fetch/{date}>
+GET    /hackernews/inspect/db                                          List the dates between from and to (YYMMDD) with no post or a missing language in the Rust API <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/inspect/db>
+GET    /hackernews/inspect/json                                        List the dates between from and to (YYMMDD) that have no article JSON in R2 <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/inspect/json>
+GET    /hackernews/inspect/webp                                        List the dates between from and to (YYMMDD) that have no cover image in R2 <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/inspect/webp>
+GET    /hackernews/status                                              Count how far today's articles went through each pipeline stage <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/status>
+GET    /hackernews/status/{date}                                       Count how far a date's articles went through each pipeline stage <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/status/{date}>
+POST   /hackernews/summarize                                           Start summarizing today's fetched articles in English <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/summarize>
+GET    /hackernews/summarize/status                                    Get the progress of today's summarize run <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/summarize/status>
+GET    /hackernews/summarize/status/{date}                             Get the progress of a date's summarize run <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/summarize/status/{date}>
+POST   /hackernews/summarize/{date}                                    Start summarizing a date's fetched articles in English <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/summarize/{date}>
+POST   /hackernews/translate                                           Start translating today's titles and summaries into ko or ja <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/translate>
+GET    /hackernews/translate/status                                    Get the progress of today's translate run for one language (default ko) <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/translate/status>
+GET    /hackernews/translate/status/{date}                             Get the progress of a date's translate run for one language (default ko) <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/translate/status/{date}>
+POST   /hackernews/translate/{date}                                    Start translating a date's titles and summaries into ko or ja <https://mogumogu.dev/api-docs#tag/hackernews/POST/hackernews/translate/{date}>
+GET    /hackernews/{date}                                              Get the top 100 Hacker News articles for a date, fetching them on the first call <https://mogumogu.dev/api-docs#tag/hackernews/GET/hackernews/{date}>
+
 ### health
 
 GET    /health                                                         Check that the server is up <https://mogumogu.dev/api-docs#tag/health/GET/health>
