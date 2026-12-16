@@ -27,6 +27,8 @@ GET    /me                                                             Get the s
 
 POST   /refresh                                                        Get a new access token with the refresh token cookie <https://mogumogu.dev/api-docs#tag/refresh/POST/refresh>
 
+---
+
 ## go
 
 ### health
@@ -37,11 +39,15 @@ GET    /health                                                         Check tha
 
 GET    /ur/listings                                                    List vacant UR rooms in Tokyo and Kanagawa that pass the filter <https://mogumogu.dev/api-docs#tag/ur/GET/ur/listings>
 
+---
+
 ## haskell
 
 ### health
 
 GET    /health                                                         Check that the server is up <https://mogumogu.dev/api-docs#tag/health/GET/health>
+
+---
 
 ## rust
 
