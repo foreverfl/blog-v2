@@ -16,6 +16,7 @@ import "./rust/import.tsp";
 import "./rust/likes.tsp";
 import "./rust/places.tsp";
 import "./rust/posts.tsp";
+import "./rust/recipe.tsp";
 
 using Http;
 

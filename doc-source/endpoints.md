@@ -182,3 +182,13 @@ GET    /posts/{classification}/{category}                              List the 
 DELETE /posts/{classification}/{category}/{slug}                       Delete a post <https://mogumogu.dev/api-docs#tag/posts/DELETE/posts/{classification}/{category}/{slug}>
 GET    /posts/{classification}/{category}/{slug}                       Get one post with its contents and assets <https://mogumogu.dev/api-docs#tag/posts/GET/posts/{classification}/{category}/{slug}>
 PUT    /posts/{classification}/{category}/{slug}                       Update a post and its contents <https://mogumogu.dev/api-docs#tag/posts/PUT/posts/{classification}/{category}/{slug}>
+
+### recipe
+
+GET    /recipe/cooking-method-types                                    List cooking method types ordered by code <https://mogumogu.dev/api-docs#tag/recipe/GET/recipe/cooking-method-types>
+GET    /recipe/cuisines                                                List cuisine classifications ordered by code <https://mogumogu.dev/api-docs#tag/recipe/GET/recipe/cuisines>
+POST   /recipe/ingredients                                             Create an ingredient <https://mogumogu.dev/api-docs#tag/recipe/POST/recipe/ingredients>
+DELETE /recipe/ingredients/{id}                                        Delete an ingredient <https://mogumogu.dev/api-docs#tag/recipe/DELETE/recipe/ingredients/{id}>
+GET    /recipe/ingredients/{id}                                        Get an ingredient <https://mogumogu.dev/api-docs#tag/recipe/GET/recipe/ingredients/{id}>
+PATCH  /recipe/ingredients/{id}                                        Update some fields of an ingredient <https://mogumogu.dev/api-docs#tag/recipe/PATCH/recipe/ingredients/{id}>
+GET    /recipe/sauce-usage-types                                       List sauce usage types ordered by code <https://mogumogu.dev/api-docs#tag/recipe/GET/recipe/sauce-usage-types>
