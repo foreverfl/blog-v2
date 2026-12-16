@@ -10,6 +10,8 @@ export default [
       "node_modules/",
       "test-results/",
       "playwright-report/",
+      "storybook-static/",
+      "lib/api/schema/",
     ],
   },
   {
