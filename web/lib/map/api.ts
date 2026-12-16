@@ -1,15 +1,17 @@
-import { RUST_API } from "@/lib/api-base";
 import { rustApi } from "@/lib/api/client";
 import type { Place, PlaceVisit, PlaceVisitBody } from "@/lib/map/places";
-import { apiGet } from "@/lib/query/query";
 
 /**
  * Every place on the map, ITS details included. Public.
  *
- * @returns places ordered by name
+ * @returns places ordered by name; throws on a non-2xx
  */
-export function listPlaces(): Promise<Place[]> {
-  return apiGet<Place[]>(`${RUST_API}/places`);
+export async function listPlaces(): Promise<Place[]> {
+  const { data, response } = await rustApi.GET("/places");
+  if (!data) {
+    throw new Error(`GET /places: ${response.status}`);
+  }
+  return data;
 }
 
 /**
