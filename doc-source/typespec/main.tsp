@@ -2,6 +2,7 @@ import "@typespec/http";
 import "./auth/auth.tsp";
 import "./go/health.tsp";
 import "./go/ur.tsp";
+import "./haskell/health.tsp";
 import "./rust/anime.tsp";
 import "./rust/assets.tsp";
 import "./rust/bug-reports.tsp";
@@ -26,6 +27,11 @@ namespace Auth {}
 @server("http://localhost:3003", "Local")
 @server("https://api.mogumogu.dev/go", "Production")
 namespace Go {}
+
+@service(#{ title: "Haskell API" })
+@server("http://localhost:3004", "Local")
+@server("https://api.mogumogu.dev/haskell", "Production")
+namespace Haskell {}
 
 @service(#{ title: "Rust API" })
 // Decorators apply bottom-up, so the last @server is listed first in the yaml.
