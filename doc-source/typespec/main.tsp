@@ -1,5 +1,6 @@
 import "@typespec/http";
 import "./auth/auth.tsp";
+import "./go/hackernews.tsp";
 import "./go/health.tsp";
 import "./go/ur.tsp";
 import "./haskell/health.tsp";
