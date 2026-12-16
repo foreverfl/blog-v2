@@ -76,6 +76,8 @@ PATCH  /assets/{id}                                                    Rename an
 ### bug-reports
 
 POST   /bug-reports                                                    Submit a bug report <https://mogumogu.dev/api-docs#tag/bug-reports/POST/bug-reports>
+  - <https://mogumogu.dev/storybook/?path=/story/modal-bugreport--send-fails>
+  - <https://mogumogu.dev/storybook/?path=/story/modal-bugreport--send-succeeds>
 
 ### comments
 
