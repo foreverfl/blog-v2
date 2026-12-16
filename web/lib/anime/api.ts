@@ -1,6 +1,7 @@
 import { RUST_API } from "@/lib/api-base";
+import { rustApi } from "@/lib/api/client";
 import { getValidAccessToken } from "@/lib/auth/token";
-import { apiDelete, apiGet, apiPost } from "@/lib/query/query";
+import { apiDelete, apiPost } from "@/lib/query/query";
 
 export interface ClipResponse {
   id: number;
@@ -33,17 +34,19 @@ async function authHeader() {
  *
  * @param viewed - false = only unviewed, true = only viewed, omit = all
  * @param limit - max rows, server caps at 1000
- * @returns clips; url is null when the media was cleaned up
+ * @returns clips; url is null when the media was cleaned up; throws on a non-2xx
  */
 export async function listClips(
   viewed?: boolean,
   limit = 100,
 ): Promise<ClipResponse[]> {
-  const params = new URLSearchParams({ limit: String(limit) });
-  if (viewed !== undefined) params.set("viewed", String(viewed));
-  return apiGet<ClipResponse[]>(`${RUST_API}/anime/clips?${params}`, {
-    headers: await authHeader(),
+  const { data, response } = await rustApi.GET("/anime/clips", {
+    params: { query: { viewed, limit } },
   });
+  if (!data) {
+    throw new Error(`GET /anime/clips: ${response.status}`);
+  }
+  return data;
 }
 
 /**
@@ -51,20 +54,19 @@ export async function listClips(
  *
  * @param limit - page size
  * @param offset - rows to skip
- * @returns one page of liked clips
+ * @returns one page of liked clips; throws on a non-2xx
  */
 export async function listLikedClips(
   limit: number,
   offset: number,
 ): Promise<ClipResponse[]> {
-  const params = new URLSearchParams({
-    liked: "true",
-    limit: String(limit),
-    offset: String(offset),
+  const { data, response } = await rustApi.GET("/anime/clips", {
+    params: { query: { liked: true, limit, offset } },
   });
-  return apiGet<ClipResponse[]>(`${RUST_API}/anime/clips?${params}`, {
-    headers: await authHeader(),
-  });
+  if (!data) {
+    throw new Error(`GET /anime/clips?liked=true: ${response.status}`);
+  }
+  return data;
 }
 
 /**
