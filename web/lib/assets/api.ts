@@ -1,11 +1,9 @@
 import { RUST_API } from "@/lib/api-base";
+import { rustApi } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema/rust";
 import { getValidAccessToken } from "@/lib/auth/token";
-import { apiGet } from "@/lib/query/query";
 
-export interface ListBucketsResponse {
-  buckets: string[];
-  default: string;
-}
+export type AssetResponse = components["schemas"]["Assets.Asset"];
 
 // Refresh the token if expired before every request, so a long-idle page
 // doesn't send a stale token and get stuck on 401.
@@ -14,38 +12,20 @@ async function authHeader() {
   return { Authorization: `Bearer ${token}` };
 }
 
+/**
+ * List the buckets this environment can use.
+ *
+ * @returns the bucket names and the default one; throws on a non-2xx
+ */
 export async function listBuckets() {
-  return apiGet<ListBucketsResponse>(`${RUST_API}/assets/buckets`, {
-    headers: await authHeader(),
-  });
+  const { data, response } = await rustApi.GET("/assets/buckets");
+  if (!data) {
+    throw new Error(`GET /assets/buckets: ${response.status}`);
+  }
+  return data;
 }
 
-export interface AssetResponse {
-  id: string;
-  bucket: string;
-  object_key: string;
-  file_name: string;
-  mime_type: string;
-  size_bytes: number;
-  sha256: string | null;
-  width: number | null;
-  height: number | null;
-  duration_ms: number | null;
-  kind: "image" | "video" | "audio" | "document";
-  status: string;
-  url: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface ListAssetsResponse {
-  items: AssetResponse[];
-  total: number;
-  page: number;
-  per_page: number;
-}
-
-// Multipart body, so this bypasses the JSON helpers in lib/query/query.ts.
+// Multipart body, so this bypasses rustApi, which sends JSON bodies.
 // No manual Content-Type: the browser sets the multipart boundary itself.
 export async function uploadAssets(
   bucket: string,
@@ -67,24 +47,35 @@ export async function uploadAssets(
   return res.json();
 }
 
-// 204 No Content on success, so this skips the JSON helpers too.
+/**
+ * Delete an asset and its stored object.
+ *
+ * @param id - asset id
+ * @returns nothing on 204; throws on a non-2xx
+ */
 export async function deleteAsset(id: string): Promise<void> {
-  const res = await fetch(`${RUST_API}/assets/${id}`, {
-    method: "DELETE",
-    headers: await authHeader(),
+  const { response } = await rustApi.DELETE("/assets/{id}", {
+    params: { path: { id } },
   });
-  if (!res.ok) {
-    throw new Error(`Delete failed (${res.status}): ${await res.text()}`);
+  if (!response.ok) {
+    throw new Error(`DELETE /assets/${id}: ${response.status}`);
   }
 }
 
+/**
+ * List one page of assets in a bucket.
+ *
+ * @param bucket - "blog"
+ * @param page - 1-based page number
+ * @param perPage - page size, 20 by default
+ * @returns the page of items with total, page and per_page; throws on a non-2xx
+ */
 export async function listAssets(bucket: string, page: number, perPage = 20) {
-  const params = new URLSearchParams({
-    bucket,
-    page: String(page),
-    per_page: String(perPage),
+  const { data, response } = await rustApi.GET("/assets", {
+    params: { query: { bucket, page, per_page: perPage } },
   });
-  return apiGet<ListAssetsResponse>(`${RUST_API}/assets?${params}`, {
-    headers: await authHeader(),
-  });
+  if (!data) {
+    throw new Error(`GET /assets: ${response.status}`);
+  }
+  return data;
 }
