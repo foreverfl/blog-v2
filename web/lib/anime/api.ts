@@ -1,7 +1,5 @@
-import { RUST_API } from "@/lib/api-base";
 import { rustApi } from "@/lib/api/client";
-import { getValidAccessToken } from "@/lib/auth/token";
-import { apiDelete, apiPost } from "@/lib/query/query";
+import type { paths } from "@/lib/api/schema/rust";
 
 export interface ClipResponse {
   id: number;
@@ -20,13 +18,6 @@ export interface ClipResponse {
   created_at: string;
   url: string | null;
   thumbnail_url: string | null;
-}
-
-// Refresh the token if expired before every request, so a long-idle page
-// doesn't send a stale token and get stuck on 401.
-async function authHeader() {
-  const token = await getValidAccessToken();
-  return { Authorization: `Bearer ${token}` };
 }
 
 /**
@@ -73,41 +64,57 @@ export async function listLikedClips(
  * Count one viewing of a clip.
  *
  * @param id - clip id
- * @returns the updated clip (view_count bumped, last_viewed_at set)
+ * @returns the updated clip (view_count bumped, last_viewed_at set); throws on a non-2xx
  */
 export async function recordView(id: number): Promise<ClipResponse> {
-  return apiPost<ClipResponse>(
-    `${RUST_API}/anime/clips/${id}/view`,
-    {},
-    { headers: await authHeader() },
-  );
+  const { data, response } = await rustApi.POST("/anime/clips/{id}/view", {
+    params: { path: { id } },
+  });
+  if (!data) {
+    throw new Error(`POST /anime/clips/${id}/view: ${response.status}`);
+  }
+  return data;
 }
 
 /**
  * Like a clip (server also moves its R2 object feed/ -> liked/).
  *
  * @param id - clip id
- * @returns the updated clip (liked true, url under liked/)
+ * @returns the updated clip (liked true, url under liked/); throws on a non-2xx
  */
 export async function likeClip(id: number): Promise<ClipResponse> {
-  return apiPost<ClipResponse>(
-    `${RUST_API}/anime/clips/${id}/like`,
-    {},
-    { headers: await authHeader() },
-  );
+  const { data, response } = await rustApi.POST("/anime/clips/{id}/like", {
+    params: { path: { id } },
+  });
+  if (!data) {
+    throw new Error(`POST /anime/clips/${id}/like: ${response.status}`);
+  }
+  return data;
 }
 
 /**
  * Undo a like (moves the R2 object back to feed/).
  *
  * @param id - clip id
- * @returns the updated clip (liked false, url under feed/)
+ * @returns the updated clip (liked false, url under feed/); throws on a non-2xx
  */
 export async function unlikeClip(id: number): Promise<ClipResponse> {
-  return apiDelete<ClipResponse>(`${RUST_API}/anime/clips/${id}/like`, {
-    headers: await authHeader(),
+  const { data, response } = await rustApi.DELETE("/anime/clips/{id}/like", {
+    params: { path: { id } },
   });
+  if (!data) {
+    throw new Error(`DELETE /anime/clips/${id}/like: ${response.status}`);
+  }
+  return data;
 }
+
+type PlaybackEvent =
+  paths["/anime/clips/{id}/playback-event"]["post"]["requestBody"]["content"]["application/json"];
+
+// The player sends null for what it could not read; the server reads every field as Option.
+type PlaybackEventWithNulls = {
+  [field in keyof PlaybackEvent]: PlaybackEvent[field] | null;
+};
 
 /**
  * Report one playback problem. Fire-and-forget: keepalive keeps the request
@@ -115,18 +122,17 @@ export async function unlikeClip(id: number): Promise<ClipResponse> {
  * because it cannot carry the Authorization header.
  *
  * @param id - clip the problem happened on
- * @param event - event name plus whatever the player could read
+ * @param event - { event: "stall", buffer_left_sec: 0.4, ... }
  */
 export async function reportPlaybackEvent(
   id: number,
-  event: Record<string, unknown>,
+  event: PlaybackEventWithNulls,
 ): Promise<void> {
   try {
-    await fetch(`${RUST_API}/anime/clips/${id}/playback-event`, {
-      method: "POST",
+    await rustApi.POST("/anime/clips/{id}/playback-event", {
+      params: { path: { id } },
+      body: event as PlaybackEvent,
       keepalive: true,
-      headers: { "Content-Type": "application/json", ...(await authHeader()) },
-      body: JSON.stringify(event),
     });
   } catch {
     // the clip is already misbehaving — a failed report must not add to it
