@@ -97,9 +97,15 @@ GET    /diet/profile/stats                                             Get my BM
 ### github
 
 GET    /github/kinds                                                   List every kind with its repo count <https://mogumogu.dev/api-docs#tag/github/GET/github/kinds>
+  - <https://mogumogu.dev/storybook/?path=/story/github-githubrank--no-ranking-yet>
+  - <https://mogumogu.dev/storybook/?path=/story/github-githubrank--with-ranking>
 PUT    /github/kinds/{name}                                            Save a kind and its description <https://mogumogu.dev/api-docs#tag/github/PUT/github/kinds/{name}>
 GET    /github/languages                                               Count the latest overall repos per language <https://mogumogu.dev/api-docs#tag/github/GET/github/languages>
+  - <https://mogumogu.dev/storybook/?path=/story/github-githubrank--no-ranking-yet>
+  - <https://mogumogu.dev/storybook/?path=/story/github-githubrank--with-ranking>
 GET    /github/overall                                                 List a day's overall ranking of repos <https://mogumogu.dev/api-docs#tag/github/GET/github/overall>
+  - <https://mogumogu.dev/storybook/?path=/story/github-githubrank--no-ranking-yet>
+  - <https://mogumogu.dev/storybook/?path=/story/github-githubrank--with-ranking>
 PUT    /github/repos/{owner}/{repo}/kind                               Set a repo's kind by hand <https://mogumogu.dev/api-docs#tag/github/PUT/github/repos/{owner}/{repo}/kind>
 GET    /github/trending                                                List a day's trending repos <https://mogumogu.dev/api-docs#tag/github/GET/github/trending>
 
