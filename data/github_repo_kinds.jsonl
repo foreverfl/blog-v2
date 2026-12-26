@@ -9995,3 +9995,10 @@
 {"full_name":"google/wireit","kind":"dev-tools","languages":["TypeScript","JavaScript"]}
 {"full_name":"rancher/os","kind":"infra-devops","languages":["Go","Shell","Dockerfile"]}
 {"full_name":"0voice/cpp_new_features","kind":"learning","languages":["C++","C"]}
+{"full_name":"smartdns/smartdns","kind":"dev-tools","languages":["C","C++","Rust"]}
+{"full_name":"doorlessai/explainer-video","kind":"web-frontend","languages":["HTML","JavaScript","Python"]}
+{"full_name":"margbug01/MyDouyin","kind":"other","languages":["Go","Kotlin","Swift"]}
+{"full_name":"lymvista/DeskDive","kind":"web-frontend","languages":["Rust","HTML","Python"]}
+{"full_name":"shitagaki-lab/see-through","kind":"ai-llm","languages":["Python","Jupyter Notebook","CSS"]}
+{"full_name":"infinition/Bjorn","kind":"security","languages":["Python","JavaScript","HTML"]}
+{"full_name":"buxuku/SmartSub","kind":"dev-tools","languages":["TypeScript","JavaScript","Python"]}
