@@ -10002,3 +10002,14 @@
 {"full_name":"shitagaki-lab/see-through","kind":"ai-llm","languages":["Python","Jupyter Notebook","CSS"]}
 {"full_name":"infinition/Bjorn","kind":"security","languages":["Python","JavaScript","HTML"]}
 {"full_name":"buxuku/SmartSub","kind":"dev-tools","languages":["TypeScript","JavaScript","Python"]}
+{"full_name":"swiftformat/SwiftFormat","kind":"dev-tools","languages":["Swift","Ruby","CSS"]}
+{"full_name":"fursonek/smooth","kind":"dev-tools","languages":["Rust","Python","HTML"]}
+{"full_name":"MeshCentral-org/MeshCentral","kind":"dev-tools","languages":["JavaScript","HTML","Handlebars"]}
+{"full_name":"future-agi/future-agi","kind":"ai-llm","languages":["Python","JavaScript","Go"]}
+{"full_name":"yetone/alma","kind":"dev-tools","languages":["Go","TypeScript","Swift"]}
+{"full_name":"grapedjuice/aeri","kind":"dev-tools","languages":["Rust"]}
+{"full_name":"RxinnotRstar/Rxinns-video-museum","kind":"other","languages":["JavaScript","CSS","Python"]}
+{"full_name":"future-agi/omega","kind":"ai-llm","languages":["TypeScript","JavaScript","Python"]}
+{"full_name":"crimera/piko","kind":"other","languages":["Java","Kotlin","Nix"]}
+{"full_name":"ZiChuanLan/freebie-radar","kind":"other","languages":["TypeScript","Dart","CSS"]}
+{"full_name":"ocsjs/ocsjs","kind":"dev-tools","languages":["TypeScript","CSS","JavaScript"]}
