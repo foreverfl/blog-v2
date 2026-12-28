@@ -10013,3 +10013,6 @@
 {"full_name":"crimera/piko","kind":"other","languages":["Java","Kotlin","Nix"]}
 {"full_name":"ZiChuanLan/freebie-radar","kind":"other","languages":["TypeScript","Dart","CSS"]}
 {"full_name":"ocsjs/ocsjs","kind":"dev-tools","languages":["TypeScript","CSS","JavaScript"]}
+{"full_name":"INK-Q/agy-fast","kind":"dev-tools","languages":["TypeScript","JavaScript","PowerShell"]}
+{"full_name":"openhackai/OpenHack","kind":"dev-tools","languages":["TypeScript","Python","CSS"]}
+{"full_name":"agentscope-ai/AgentTeams","kind":"dev-tools","languages":["Go","Python","Shell"]}
