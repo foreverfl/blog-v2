@@ -10016,3 +10016,14 @@
 {"full_name":"INK-Q/agy-fast","kind":"dev-tools","languages":["TypeScript","JavaScript","PowerShell"]}
 {"full_name":"openhackai/OpenHack","kind":"dev-tools","languages":["TypeScript","Python","CSS"]}
 {"full_name":"agentscope-ai/AgentTeams","kind":"dev-tools","languages":["Go","Python","Shell"]}
+{"full_name":"OpenCut-app/editor","kind":"dev-tools","languages":["TypeScript","Rust","CSS"]}
+{"full_name":"datawhalechina/agent-learning-hub","kind":"ai-llm","languages":["HTML"]}
+{"full_name":"thinkrail/thinkrail","kind":"dev-tools","languages":["TypeScript","HTML","CSS"]}
+{"full_name":"7-Zip-ZS/7-Zip-zstd","kind":"dev-tools","languages":["C++","C","Assembly"]}
+{"full_name":"anomalyco/bloodshot","kind":"dev-tools","languages":["C","Objective-C","C++"]}
+{"full_name":"ZiChuanLan/Resource-radar","kind":"dev-tools","languages":["TypeScript","Dart","CSS"]}
+{"full_name":"clipy-recorder/clipy","kind":"dev-tools","languages":["Rust","TypeScript","JavaScript"]}
+{"full_name":"storytold/craft-launcher","kind":"dev-tools","languages":["Rust","Shell","PowerShell"]}
+{"full_name":"nab138/iloader","kind":"dev-tools","languages":["TypeScript","Rust","CSS"]}
+{"full_name":"appshubcc/Bettbox","kind":"dev-tools","languages":["Dart","Go","Rust"]}
+{"full_name":"zenstory-ai/drama-skills","kind":"web-frontend","languages":["Python","JavaScript","CSS"]}
